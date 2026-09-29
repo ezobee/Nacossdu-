@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy & Data Protection | NACOS SDU</title>
+  <meta name="description" content="Official Privacy Policy for NACOS SDU at Southern Delta University. Learn how student data, payment references, matric numbers, and analytics are handled securely.">
+  <meta property="og:title" content="Privacy Policy & Data Protection | NACOS SDU">
+  <meta property="og:description" content="Official Privacy Policy for NACOS Southern Delta University Chapter. Student data security, dues verification privacy, and cookie policy.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Supabase JS CDN (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Header / Navigation Bar -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+
+        <!-- Logo & Brand -->
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo"
+            class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform"
+            onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register Student
+          </a>
+        </div>
+
+        <!-- Mobile Hamburger Button -->
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-bold text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Join NACOS Today
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumbs -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Privacy Policy</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section with CTA Above the Fold -->
+  <section class="relative bg-nacos-dark text-white py-12 sm:py-16 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-semibold border border-white/20">
+          <i class="fas fa-user-shield text-emerald-300"></i>
+          <span>Data Protection & Student Privacy</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight">
+          Privacy Policy & <span class="text-emerald-300">Data Security</span>
+        </h1>
+        <p class="text-base sm:text-lg text-emerald-100 leading-relaxed">
+          Nigeria Association of Computing Students (NACOS), Southern Delta University Chapter is committed to safeguarding student data, payment records, and digital privacy.
+        </p>
+
+        <!-- CTA Above The Fold -->
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="register.html" class="px-6 py-3 bg-white text-nacos-dark hover:bg-emerald-50 font-bold rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
+            <i class="fas fa-id-card text-nacos-green"></i>
+            <span>Register Profile</span>
+          </a>
+          <a href="dues.html" class="px-6 py-3 bg-nacos-green/40 hover:bg-nacos-green text-white border border-white/20 font-semibold rounded-xl backdrop-blur-md transition flex items-center gap-2 text-sm">
+            <i class="fas fa-receipt"></i>
+            <span>Pay Annual Dues</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Body -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+
+    <!-- Response Time Promise Box -->
+    <div class="p-6 bg-emerald-50 border-2 border-nacos-green/30 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-nacos-green text-white flex items-center justify-center text-xl shrink-0">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div>
+          <h2 class="font-heading font-bold text-lg text-nacos-dark">24-Hour Response Time Promise</h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1">
+            Have questions regarding your personal data, membership status, or dues receipt? Our executive team guarantees a response within <strong>24 hours</strong> (or under 2 hours during official office hours).
+          </p>
+        </div>
+      </div>
+      <a href="executives.html" class="shrink-0 px-4 py-2 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow">
+        Contact Executive Officer
+      </a>
+    </div>
+
+    <!-- Privacy Policy Details -->
+    <article class="bg-white p-6 sm:p-10 rounded-2xl border border-gray-100 shadow-sm space-y-8 text-gray-700 text-sm leading-relaxed">
+      
+      <section class="space-y-3">
+        <h2 class="font-heading text-xl font-bold text-gray-900 flex items-center gap-2 border-b pb-2">
+          <i class="fas fa-database text-nacos-green"></i> 1. Information We Collect
+        </h2>
+        <p>When you register as a student member or pay departmental dues on the NACOS SDU portal, we collect the following essential information:</p>
+        <ul class="list-disc pl-5 space-y-1.5 text-gray-600">
+          <li><strong>Personal Details:</strong> Full Name, Matriculation Number, Official Email Address, Phone Number.</li>
+          <li><strong>Academic Information:</strong> Department (Computer Science, Cyber Security, Software Engineering, Data Science, ICT, IST, LIS), Level (100L - 400L).</li>
+          <li><strong>Payment Verification Data:</strong> Bank transaction reference string, payment date, and level fee category.</li>
+          <li><strong>Usage & Technical Data:</strong> IP address, device type, browser metadata, and Google Analytics interaction metrics.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-heading text-xl font-bold text-gray-900 flex items-center gap-2 border-b pb-2">
+          <i class="fas fa-shield-halved text-nacos-green"></i> 2. How We Use Your Data
+        </h2>
+        <p>Your data is strictly processed for legitimate chapter activities and academic record management:</p>
+        <ul class="list-disc pl-5 space-y-1 text-gray-600">
+          <li>Verifying annual departmental dues payments and issuing digital clearing receipts.</li>
+          <li>Granting access to departmental hackathons, tech workshops, and official voting rights.</li>
+          <li>Dispatching critical academic notices, departmental announcements, and event reminders.</li>
+          <li>Improving overall website performance and user experience via Google Analytics.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-heading text-xl font-bold text-gray-900 flex items-center gap-2 border-b pb-2">
+          <i class="fas fa-chart-line text-nacos-green"></i> 3. Google Analytics & Cookies Policy
+        </h2>
+        <p>
+          We use <strong>Google Analytics 4 (GA4)</strong> to understand website traffic patterns, popular articles, and user engagement. GA4 collects anonymized browser data using cookies. You can manage or disable cookies in your browser settings at any time without restricting access to core portal functions.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-heading text-xl font-bold text-gray-900 flex items-center gap-2 border-b pb-2">
+          <i class="fas fa-lock text-nacos-green"></i> 4. Data Protection & Security Standards
+        </h2>
+        <p>
+          Student data is stored securely using encrypted cloud database services (Supabase PostgreSQL) with Row-Level Security (RLS) policies. We do not sell, rent, or trade your personal information to third-party advertisers or external organizations.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-heading text-xl font-bold text-gray-900 flex items-center gap-2 border-b pb-2">
+          <i class="fas fa-envelope text-nacos-green"></i> 5. Data Access & Deletion Requests
+        </h2>
+        <p>
+          Students have the right to inspect, update, or request the deletion of their registered profile data. For privacy inquiries, please contact our Information Officer or General Secretary.
+        </p>
+        <div class="pt-2 flex items-center gap-4">
+          <a href="executives.html" class="inline-flex items-center gap-2 text-nacos-green font-bold hover:underline">
+            <span>View Executive Council Directory</span>
+            <i class="fas fa-arrow-right text-xs"></i>
+          </a>
+          <a href="thankyou.html?type=contact" class="inline-flex items-center gap-2 text-gray-600 font-medium hover:text-nacos-green transition">
+            <span>Submit Data Request</span>
+          </a>
+        </div>
+      </section>
+
+    </article>
+
+    <!-- Contextual Internal Navigation Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <a href="register.html" class="p-4 bg-white border border-gray-200 rounded-xl hover-lift flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-nacos-dark flex items-center justify-center shrink-0">
+          <i class="fas fa-id-card"></i>
+        </div>
+        <div>
+          <span class="block font-bold text-sm text-gray-900">Student Portal</span>
+          <span class="block text-xs text-gray-500">Register membership</span>
+        </div>
+      </a>
+
+      <a href="dues.html" class="p-4 bg-white border border-gray-200 rounded-xl hover-lift flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-nacos-dark flex items-center justify-center shrink-0">
+          <i class="fas fa-wallet"></i>
+        </div>
+        <div>
+          <span class="block font-bold text-sm text-gray-900">Pay Annual Dues</span>
+          <span class="block text-xs text-gray-500">Bank account info</span>
+        </div>
+      </a>
+
+      <a href="merch.html" class="p-4 bg-white border border-gray-200 rounded-xl hover-lift flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-nacos-dark flex items-center justify-center shrink-0">
+          <i class="fas fa-tshirt"></i>
+        </div>
+        <div>
+          <span class="block font-bold text-sm text-gray-900">Merch Store</span>
+          <span class="block text-xs text-gray-500">Official apparel</span>
+        </div>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Sticky Mobile CTA Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="bg-gray-900 text-gray-300 border-t border-gray-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Empowering computing students through innovation, academic support, and community excellence.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="hover:text-nacos-green transition">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="hover:text-nacos-green transition">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="hover:text-nacos-green transition">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="hover:text-nacos-green transition">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="text-nacos-green font-bold">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="hover:text-nacos-green transition">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+          <div class="mt-4 p-3 bg-gray-800/80 rounded-xl text-xs text-emerald-300 border border-emerald-500/20 flex items-center gap-2">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>24-Hour Response SLA Guaranteed</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="register.html" class="hover:text-gray-400 transition">Student Portal</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Allow all search engine crawlers (Google, Bing, Yahoo, DuckDuckGo)
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /scratch/
+
+# Sitemap Location for Google Search Console
+Sitemap: https://nacossdu.netlify.app/sitemap.xml

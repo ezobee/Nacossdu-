@@ -1,0 +1,20 @@
+# Netlify Redirects Configuration for NACOS SDU Website
+ 
+# Extensionless Clean URLs
+/signin            /signin.html            200
+/auth              /signin.html            200
+/student-dashboard /student-dashboard.html 200
+/admin             /admin.html             200
+/admin-login       /admin-login.html       200
+/announcements     /announcements.html     200
+/blog              /blog.html              200
+/dues              /dues.html              200
+/executives        /executives.html        200
+/merch             /merch.html             200
+/register          /register.html          200
+/reviews           /reviews.html           200
+/reset-password    /reset-password.html    200
+/finsec-verification /admin.html             301
+
+# Standard fallback for non-existent paths to custom 404 page
+/*                 /404.html               404

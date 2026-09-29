@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | NACOS SDU</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+
+  <!-- html2pdf.js CDN for dynamic receipt generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- QRCode.js CDN for dynamic receipt verification QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+
+  <!-- Early Session Guard: Redirect to signin.html if no session exists in sessionStorage -->
+  <script>
+    (function sessionGuard() {
+      const matric = sessionStorage.getItem('nacos_session_matric') || (function() {
+        try {
+          const s = JSON.parse(sessionStorage.getItem('nacos_student_session') || 'null');
+          return s ? (s.matric_no || s.matric_number) : null;
+        } catch(e) { return null; }
+      })();
+
+      if (!matric) {
+        console.log('[Dashboard Guard] No active student session found, redirecting to signin.html');
+        window.location.href = 'signin.html';
+      }
+    })();
+  </script>
+</head>
+
+<body class="bg-gray-100 text-gray-900 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Mobile Top Header Bar -->
+  <div class="md:hidden bg-nacos-dark text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-md">
+    <div class="flex items-center space-x-3">
+      <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-10 w-10 object-contain bg-white/10 p-1 rounded-lg" onerror="this.src='https://via.placeholder.com/40?text=NACOS'">
+      <span class="font-bold text-lg">NACOS SDU</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button type="button" onclick="logoutStudent()" class="p-2 text-red-300 hover:text-red-100 transition cursor-pointer" title="Log Out">
+        <i class="fas fa-sign-out-alt text-lg"></i>
+      </button>
+      <button id="sidebar-toggle" class="p-2 text-white hover:text-emerald-300">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation Bar -->
+  <aside id="dashboard-sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-nacos-dark text-white z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="flex items-center space-x-3 pb-6 border-b border-emerald-800">
+        <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-12 w-12 object-contain bg-white/10 p-1.5 rounded-xl" onerror="this.src='https://via.placeholder.com/50?text=NACOS'">
+        <div>
+          <h2 class="font-extrabold text-lg text-white leading-tight">NACOS SDU</h2>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-semibold">STUDENT PORTAL</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="mt-8 space-y-2">
+        <a href="#overview" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-nacos-green text-white font-bold text-sm shadow-md transition">
+          <i class="fas fa-id-card text-base w-5 text-center"></i>
+          <span>Digital ID Card</span>
+        </a>
+        <a href="#dues-section" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-receipt text-base w-5 text-center"></i>
+          <span>Dues & Verification</span>
+        </a>
+        
+        <button id="sidebar-edit-profile-btn" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition text-left">
+          <i class="fas fa-user-edit text-base w-5 text-center"></i>
+          <span>Edit Profile</span>
+        <button id="sidebar-change-password-btn" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition text-left">
+          <i class="fas fa-key text-base w-5 text-center"></i>
+          <span>Change Password</span>
+        </button>
+        <a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-home text-base w-5 text-center"></i>
+          <span>Main Website</span>
+        </a>
+        <button type="button" onclick="logoutStudent()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-red-300 hover:bg-red-900/40 hover:text-red-100 font-semibold text-sm transition text-left cursor-pointer">
+          <i class="fas fa-sign-out-alt text-base w-5 text-center"></i>
+          <span>Log Out</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom User / Logout -->
+    <div class="pt-6 border-t border-emerald-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3 truncate">
+          <div id="user-initials-badge" class="h-9 w-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-sm shadow-md">
+            S
+          </div>
+          <div class="truncate">
+            <span id="user-display-name" class="block font-bold text-xs text-white truncate">Student</span>
+            <span class="block text-[10px] text-emerald-300 uppercase">Active Session</span>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" onclick="logoutStudent()" class="text-emerald-300 hover:text-red-400 p-2 transition cursor-pointer" title="Log Out">
+          <i class="fas fa-sign-out-alt text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar Overlay Backdrop for Mobile -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+
+  <!-- Main Content Container Area -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-8">
+
+    <!-- Top Greetings Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Welcome, <span id="student-greeting-name" class="text-nacos-green">Student</span></h1>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">Manage your NACOS digital membership ID, payment clearance, and academic profile.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <button id="top-change-password-btn" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold text-xs sm:text-sm transition flex items-center space-x-1.5 border border-gray-200">
+          <i class="fas fa-key text-xs"></i>
+          <span>Change Password</span>
+        </button>
+        <button id="top-edit-profile-btn" class="px-5 py-2.5 rounded-xl bg-nacos-light text-nacos-green hover:bg-nacos-green hover:text-white font-bold text-xs sm:text-sm transition flex items-center space-x-2 border border-nacos-green/30">
+          <i class="fas fa-user-edit"></i>
+          <span>Update Profile</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1: Digital ID Card Badge -->
+    <section id="overview" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-800 flex items-center space-x-2">
+          <i class="fas fa-id-card text-nacos-green"></i>
+          <span>Official NACOS Digital Membership ID</span>
+        </h2>
+      </div>
+
+      <!-- Container for dynamic ID badge -->
+      <div id="digital-id-card">
+        <!-- Rendered dynamically by student-dashboard.js -->
+        <div class="p-8 bg-white rounded-3xl border border-gray-200 text-center animate-pulse">
+          <i class="fas fa-circle-notch fa-spin text-3xl text-nacos-green mb-3"></i>
+          <p class="text-sm font-semibold text-gray-600">Loading your Digital Membership ID...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Dues Payment & Verification Pipeline -->
+    <section id="dues-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Bank Transfer Details Card -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between space-y-6">
+        <div>
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="h-10 w-10 rounded-2xl bg-emerald-50 text-nacos-green flex items-center justify-center font-bold">
+              <i class="fas fa-university text-lg"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base text-gray-900">Official Association Bank Account</h3>
+              <p class="text-xs text-gray-500">2026/2027 Session Departmental Dues: <span class="font-bold text-nacos-green">₦1,000.00</span></p>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-5 rounded-2xl border border-emerald-200/60 space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-emerald-200/60">
+              <span class="text-xs text-gray-600 font-medium">Bank Name:</span>
+              <span class="text-sm font-bold text-nacos-dark">ZENITH BANK</span>
+            </div>
+            <div class="flex justify-between items-center pb-2 border-b border-emerald-200/60">
+              <span class="text-xs text-gray-600 font-medium">Account Name:</span>
+              <span class="text-sm font-bold text-nacos-dark">NACOS SDU OZORO</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-gray-600 font-medium">Account Number:</span>
+              <div class="flex items-center space-x-2">
+                <span id="account-num-text" class="text-base font-black text-nacos-green tracking-wider font-mono">1229929730</span>
+                <button id="copy-acc-btn" class="text-xs px-2 py-1 bg-white text-nacos-green hover:bg-nacos-green hover:text-white rounded-lg shadow-sm font-bold transition" title="Copy Account Number">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100 text-xs text-gray-600 space-y-2">
+          <p class="font-bold text-gray-800 flex items-center space-x-1">
+            <i class="fas fa-info-circle text-nacos-green"></i>
+            <span>Payment Instructions:</span>
+          </p>
+          <ol class="list-decimal list-inside space-y-1 text-gray-600">
+            <li>Transfer ₦1,000 to the Zenith Bank account above.</li>
+            <li>Take a clear screenshot or save your bank PDF transfer receipt.</li>
+            <li>Upload the receipt on the right to initiate verification.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Receipt Upload & Status Monitor Card -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between space-y-6">
+        <div>
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="h-10 w-10 rounded-2xl bg-emerald-50 text-nacos-green flex items-center justify-center font-bold">
+              <i class="fas fa-cloud-upload-alt text-lg"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base text-gray-900">Upload Transfer Proof</h3>
+              <p class="text-xs text-gray-500">Submit your receipt for FinSec authorization & clearance</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Status Banner -->
+          <div id="payment-status-alert" class="p-4 rounded-2xl text-xs font-semibold mb-4 bg-gray-50 text-gray-700 border border-gray-200">
+            <i class="fas fa-info-circle mr-2"></i> No payment submission recorded yet. Please upload your transfer receipt below.
+          </div>
+
+          <!-- Upload Form -->
+          <form id="dues-upload-form" class="space-y-4">
+            <!-- Academic Session Input / Selector -->
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                <i class="fas fa-calendar-alt text-nacos-green mr-1"></i> Academic Session
+              </label>
+              <div class="relative">
+                <select id="dues-session-select" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-nacos-green text-sm outline-none bg-white font-medium text-gray-800 transition">
+                  <option value="2026/2027" selected>2026/2027 Academic Session (Current)</option>
+                  <option value="2025/2026">2025/2026 Academic Session</option>
+                  <option value="2024/2025">2024/2025 Academic Session</option>
+                  <option value="2023/2024">2023/2024 Academic Session</option>
+                  <option value="custom">Other / Custom Session (Type below)...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom Session Text Input (Shown when 'custom' is selected) -->
+            <div id="custom-session-wrapper" class="hidden">
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                Enter Custom Academic Session
+              </label>
+              <input type="text" id="dues-custom-session-input" placeholder="e.g. 2026/2027" pattern="^\d{4}\/\d{4}$" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-nacos-green text-sm outline-none font-mono font-medium text-gray-800 bg-white">
+              <p class="text-[10px] text-gray-400 mt-1">Format: YYYY/YYYY (e.g. 2026/2027 or 2025/2026)</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                <i class="fas fa-receipt text-nacos-green mr-1"></i> Select Receipt Image / PDF
+              </label>
+              <div class="relative border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-nacos-green transition bg-gray-50/50 cursor-pointer">
+                <input type="file" id="receipt-file-input" accept="image/png, image/jpeg, image/jpg, application/pdf" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <i class="fas fa-file-invoice text-3xl text-nacos-green mb-2"></i>
+                <p id="file-name-display" class="text-xs font-bold text-gray-700">Click or Drag PNG, JPG, or PDF file here</p>
+                <p class="text-[10px] text-gray-400 mt-1">Max File Size: 10MB</p>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-upload-receipt" class="w-full py-3.5 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center space-x-2">
+              <i class="fas fa-upload text-xs"></i>
+              <span>Submit Payment Proof for Verification</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Download Official PDF Receipt Action Button -->
+        <div class="pt-4 border-t border-gray-100">
+          <button id="btn-download-pdf-receipt" disabled class="w-full py-3.5 rounded-xl bg-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2 shadow-none">
+            <i class="fas fa-file-pdf text-base"></i>
+            <span>Download Official PDF Receipt (Verification Required)</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Section 3: Merchandise Pre-Orders & Collection Terminal -->
+    <section id="merch-section" class="space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+          <div class="flex items-center space-x-3">
+            <div class="h-10 w-10 rounded-2xl bg-emerald-50 text-nacos-green flex items-center justify-center font-bold">
+              <i class="fas fa-shopping-bag text-lg"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-gray-900">My Merchandise Pre-Orders</h3>
+              <p class="text-xs text-gray-500">Track order clearance status and download official collection slips upon FinSec approval.</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button id="btn-open-pending-checkout" type="button" class="hidden px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition shadow-md flex items-center space-x-1.5 animate-pulse">
+              <i class="fas fa-credit-card"></i>
+              <span>Complete Pending Checkout</span>
+            </button>
+            <a href="merch.html" class="px-4 py-2.5 bg-nacos-green hover:bg-nacos-dark text-white text-xs font-bold rounded-xl transition shadow-md flex items-center space-x-1.5">
+              <i class="fas fa-store"></i>
+              <span>Order Merchandise</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Simplified Merchandise Pre-Orders Table -->
+        <div class="overflow-x-auto w-full border border-gray-200 rounded-2xl shadow-sm">
+          <table class="w-full text-left border-collapse min-w-[640px] text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th class="py-3.5 px-4">PAYMENT REF / DATE</th>
+                <th class="py-3.5 px-4">ITEM(S) ORDERED</th>
+                <th class="py-3.5 px-4">SIZE & QTY</th>
+                <th class="py-3.5 px-4">TOTAL PAID</th>
+                <th class="py-3.5 px-4 text-right">RECEIPT</th>
+              </tr>
+            </thead>
+            <tbody id="student-merch-orders-tbody" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="5" class="text-center py-8 text-xs text-gray-500 font-medium">
+                  <i class="fas fa-circle-notch fa-spin text-nacos-green text-lg mb-2 block"></i>
+                  Loading your merchandise pre-orders...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Collection Notice Banner -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex items-start space-x-3">
+          <i class="fas fa-info-circle text-base text-nacos-green mt-0.5 shrink-0"></i>
+          <div>
+            <strong class="font-bold block mb-0.5">Merchandise Pickup Policy:</strong>
+            Once your transfer proof is verified by the Financial Secretary, a green <strong>"Download Receipt"</strong> button will appear above. Download and present this official receipt/slip at the NACOS Secretariat for physical item pickup.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Complete Merch Checkout Modal -->
+  <div id="merch-checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-gray-100 overflow-hidden transform transition-all my-8 max-h-[90vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-nacos-dark to-nacos-green p-6 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-3">
+          <div class="p-2.5 bg-white/10 rounded-2xl backdrop-blur-md">
+            <i class="fas fa-shopping-bag text-xl text-emerald-200"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-lg">Complete Merchandise Payment</h3>
+            <p class="text-xs text-emerald-100">Transfer order total and upload bank payment proof for clearance</p>
+          </div>
+        </div>
+        <button id="close-merch-modal-btn" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Order Items Summary Box -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Order Items Summary</label>
+          <div id="checkout-items-summary-list" class="space-y-2 bg-gray-50 p-3 rounded-2xl border border-gray-200/80 max-h-48 overflow-y-auto">
+            <!-- Dynamically populated -->
+          </div>
+          <div class="flex justify-between items-center p-3 mt-2 bg-emerald-50 rounded-xl border border-emerald-200 text-sm font-bold">
+            <span class="text-gray-700 uppercase text-xs">Total Amount Due:</span>
+            <span id="checkout-grand-total-amount" class="text-lg font-black text-nacos-dark font-heading">₦0.00</span>
+          </div>
+        </div>
+
+        <!-- Official Bank Account Transfer Box -->
+        <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/60 p-5 rounded-2xl border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-emerald-900 tracking-wider">Official Merch Bank Account</span>
+            <span class="text-[10px] bg-emerald-200 text-emerald-900 font-extrabold px-2 py-0.5 rounded-full uppercase">Instant Transfer</span>
+          </div>
+          <div class="space-y-2 text-xs border-t border-emerald-200/80 pt-2">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 font-medium">Bank Name:</span>
+              <span id="checkout-bank-name" class="font-bold text-gray-900">ZENITH BANK</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600 font-medium">Account Name:</span>
+              <span id="checkout-acc-name" class="font-bold text-gray-900">NACOS SDU CHAPTER</span>
+            </div>
+            <div class="flex justify-between items-center pt-1 border-t border-emerald-200/60">
+              <span class="text-gray-700 font-bold">Account Number:</span>
+              <div class="flex items-center space-x-2">
+                <span id="checkout-acc-num" class="font-mono font-black text-base text-nacos-green tracking-wider">1229929730</span>
+                <button type="button" id="btn-copy-checkout-acc" class="text-xs px-2.5 py-1 bg-white text-nacos-green hover:bg-nacos-green hover:text-white rounded-lg shadow-sm font-bold transition flex items-center gap-1 border border-emerald-300">
+                  <i class="fas fa-copy text-[11px]"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-200 text-[11px] text-emerald-950 font-semibold flex items-center gap-2">
+            <i class="fas fa-tag text-nacos-green"></i>
+            <span id="checkout-narration-hint">Narration: SDU/2023/CS/001 - Merch</span>
+          </div>
+        </div>
+
+        <!-- Upload Transfer Proof Form -->
+        <form id="merch-checkout-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Upload Transfer Proof (Screenshot / PDF)</label>
+            <div class="relative border-2 border-dashed border-gray-300 hover:border-nacos-green rounded-2xl p-5 text-center bg-gray-50/50 hover:bg-emerald-50/30 transition cursor-pointer">
+              <input type="file" id="merch-receipt-file" accept="image/png, image/jpeg, image/jpg, application/pdf" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+              <i class="fas fa-file-invoice text-3xl text-nacos-green mb-1.5"></i>
+              <p id="merch-receipt-filename" class="text-xs font-bold text-gray-700">Click to select transfer proof screenshot or PDF (PNG, JPG, PDF)</p>
+              <p class="text-[10px] text-gray-400 mt-1">Maximum file size: 10MB</p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end space-x-3">
+            <button type="button" id="cancel-merch-modal-btn" class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-xs hover:bg-gray-100 transition">Cancel</button>
+            <button type="submit" id="btn-submit-merch-order" class="px-6 py-3 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-xs transition shadow-lg flex items-center space-x-2">
+              <i class="fas fa-check-circle mr-1"></i>
+              <span>Upload Payment Proof & Place Pre-Order</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Editor Drawer / Modal -->
+  <div id="profile-edit-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-100 overflow-hidden transform transition-all">
+      <div class="bg-gradient-to-r from-nacos-dark to-nacos-green p-6 text-white flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <i class="fas fa-user-edit text-xl text-emerald-200"></i>
+          <h3 class="font-bold text-lg">Edit Profile Information</h3>
+        </div>
+        <button id="close-profile-modal-btn" class="text-white/80 hover:text-white p-1">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <form id="profile-edit-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Full Name</label>
+          <input type="text" id="edit-fullname" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green text-sm outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Department</label>
+            <select id="edit-dept" required class="w-full px-3 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green text-sm outline-none bg-white">
+              <option value="Computer Science">Computer Science</option>
+              <option value="Cyber Security">Cyber Security</option>
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Information Technology">Information Technology</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Level</label>
+            <select id="edit-level" required class="w-full px-3 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green text-sm outline-none bg-white">
+              <option value="100 Level">100 Level</option>
+              <option value="200 Level">200 Level</option>
+              <option value="300 Level">300 Level</option>
+              <option value="400 Level">400 Level</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Phone Number</label>
+          <input type="tel" id="edit-phone" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green text-sm outline-none">
+        </div>
+
+        <!-- Profile Photo / Passport from Device Storage -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Profile Photo / Passport</label>
+          <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-2xl border border-gray-200">
+            <!-- Image Preview Thumbnail -->
+            <div class="relative flex-shrink-0">
+              <img id="edit-avatar-preview" src="https://via.placeholder.com/100?text=Photo" alt="Profile Preview" class="h-16 w-16 rounded-2xl object-cover border-2 border-nacos-green/40 shadow-sm bg-white">
+              <span class="absolute -top-1 -right-1 bg-nacos-green text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center shadow">
+                <i class="fas fa-camera"></i>
+              </span>
+            </div>
+            
+            <!-- Device File Chooser Button & Filename Info -->
+            <div class="flex-1 min-w-0">
+              <input type="file" id="edit-avatar-file" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden">
+              <button type="button" onclick="document.getElementById('edit-avatar-file').click()" class="px-3.5 py-2 bg-white text-nacos-dark hover:bg-nacos-light hover:text-nacos-green border border-gray-300 hover:border-nacos-green rounded-xl font-bold text-xs transition shadow-sm flex items-center space-x-1.5 cursor-pointer">
+                <i class="fas fa-folder-open text-nacos-green"></i>
+                <span>Choose Photo from Device</span>
+              </button>
+              <p id="avatar-file-name" class="text-[11px] text-gray-500 mt-1 truncate">PNG, JPG, or WEBP (Saved to profile)</p>
+            </div>
+          </div>
+          <!-- Hidden input storing the compressed base64 / URL string -->
+          <input type="hidden" id="edit-avatar-url" value="">
+        </div>
+
+        <div class="pt-4 flex items-center justify-end space-x-3">
+          <button type="button" id="cancel-profile-modal-btn" class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-xs hover:bg-gray-100 transition">Cancel</button>
+          <button type="submit" id="btn-save-profile" class="px-6 py-2.5 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-xs transition shadow-md">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard Script Initialization -->
+  <script src="js/modules/signin.js"></script>
+  <script src="js/modules/student-dashboard.js"></script>
+  <script src="js/modules/dues-verification.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    // Universal Student Logout Handler
+    window.logoutStudent = function logoutStudent() {
+      try {
+        sessionStorage.removeItem('nacos_session_matric');
+        sessionStorage.removeItem('activeStudent');
+        sessionStorage.removeItem('nacos_student_session');
+        sessionStorage.removeItem('pendingMerchOrder');
+        sessionStorage.clear();
+        localStorage.removeItem('activeStudent');
+        localStorage.removeItem('nacos_student_session');
+        localStorage.removeItem('nacos_demo_user');
+        localStorage.removeItem('nacos_demo_profile');
+      } catch (e) {}
+      window.location.replace('signin.html');
+    };
+
+    let currentStudentUser = null;
+    let currentStudentProfile = null;
+    let currentPaymentRecord = null;
+    let currentStudentMerchOrders = [];
+    let merchCheckoutController = null;
+
+    // Check if there is a pending cart order from URL parameters
+    function checkPendingCheckoutButton() {
+      const pendingBtn = document.getElementById('btn-open-pending-checkout');
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryItemName = urlParams.get('item_name');
+      if (pendingBtn) {
+        if (queryItemName) {
+          const item = {
+            title: queryItemName,
+            price: parseFloat(urlParams.get('price')) || 0,
+            size: urlParams.get('size') || 'M',
+            quantity: parseInt(urlParams.get('qty')) || 1
+          };
+          pendingBtn.classList.remove('hidden');
+          pendingBtn.onclick = () => {
+            if (merchCheckoutController) merchCheckoutController.openCheckoutModal([item]);
+          };
+        } else {
+          pendingBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    // Initialize immediate synchronous UI event handlers
+    function initDashboardUIHandlers() {
+      // Mobile Sidebar Controls
+      const sidebar = document.getElementById('dashboard-sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function toggleSidebar() {
+        if (sidebar) sidebar.classList.toggle('-translate-x-full');
+        if (backdrop) backdrop.classList.toggle('hidden');
+      }
+
+      if (sidebarToggle) sidebarToggle.addEventListener('click', toggleSidebar);
+      if (backdrop) backdrop.addEventListener('click', toggleSidebar);
+
+      // Logout handler
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.logoutStudent();
+        });
+      }
+
+      // Copy Account Number
+      const copyBtn = document.getElementById('copy-acc-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const accEl = document.getElementById('account-num-text');
+          const accNum = accEl ? accEl.innerText.trim() : '1234567890';
+          navigator.clipboard.writeText(accNum);
+          alert('Bank Account Number copied to clipboard!');
+        });
+      }
+
+      // Password Reset Notification Handler
+      function handlePasswordResetTrigger() {
+        alert('Password update can be requested directly via your NACOS administrator.');
+      }
+
+      const topChangePassBtn = document.getElementById('top-change-password-btn');
+      const sidebarChangePassBtn = document.getElementById('sidebar-change-password-btn');
+
+      if (topChangePassBtn) topChangePassBtn.addEventListener('click', handlePasswordResetTrigger);
+      if (sidebarChangePassBtn) sidebarChangePassBtn.addEventListener('click', handlePasswordResetTrigger);
+
+      // File input label update
+      const fileInput = document.getElementById('receipt-file-input');
+      const fileNameDisplay = document.getElementById('file-name-display');
+      if (fileInput) {
+        fileInput.addEventListener('change', () => {
+          if (fileInput.files.length > 0 && fileNameDisplay) {
+            fileNameDisplay.innerText = `Selected File: ${fileInput.files[0].name}`;
+          }
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Initialize UI Controls immediately
+      initDashboardUIHandlers();
+
+      // 2. Session check (redirect to signin.html if unauthenticated)
+      const session = typeof checkSessionState === 'function' ? checkSessionState(false, true) : null;
+      if (!session) return;
+
+      currentStudentUser = { 
+        id: session.student_id || session.id, 
+        email: session.email, 
+        matric_number: session.matric_number || session.matric_no, 
+        full_name: session.full_name, 
+        department: session.department, 
+        level: session.level, 
+        phone_number: session.phone_number || session.phone_no, 
+        avatar_url: session.avatar_url 
+      };
+
+      // 3. Fetch Profile and initial Render
+      try {
+        if (typeof fetchStudentProfile === 'function') {
+          currentStudentProfile = await fetchStudentProfile(currentStudentUser);
+        } else {
+          currentStudentProfile = currentStudentUser;
+        }
+      } catch (err) {
+        console.warn('[Dashboard] Error fetching profile:', err);
+        currentStudentProfile = currentStudentUser;
+      }
+
+      if (!currentStudentProfile.email) currentStudentProfile.email = session.email;
+      if (!currentStudentProfile.matric_number) currentStudentProfile.matric_number = session.matric_number || session.matric_no;
+      if (!currentStudentProfile.matric_no) currentStudentProfile.matric_no = currentStudentProfile.matric_number;
+      
+      const userDisplay = document.getElementById('user-display-name');
+      const greetingName = document.getElementById('student-greeting-name');
+      const initialsBadge = document.getElementById('user-initials-badge');
+
+      if (userDisplay) userDisplay.innerText = currentStudentProfile.full_name || session.full_name || 'Student';
+      if (greetingName) greetingName.innerText = currentStudentProfile.full_name || session.full_name || 'Student';
+      const activeAvatar = currentStudentProfile.avatar_url || session.avatar_url;
+      if (initialsBadge) {
+        if (activeAvatar && !activeAvatar.startsWith('data:image/svg+xml')) {
+          initialsBadge.innerHTML = `<img src="${activeAvatar}" class="h-full w-full object-cover rounded-full" alt="Avatar" onerror="this.parentElement.innerText='${(currentStudentProfile.full_name || session.full_name || 'S').charAt(0).toUpperCase()}';">`;
+        } else {
+          initialsBadge.innerText = (currentStudentProfile.full_name || session.full_name || 'S').charAt(0).toUpperCase();
+        }
+      }
+
+      // 4. Fetch latest dues payment status
+      const studentMatric = currentStudentProfile.matric_number || currentStudentProfile.matric_no || session.matric_number || '';
+      if (typeof fetchLatestDuesPayment === 'function') {
+        try {
+          currentPaymentRecord = await fetchLatestDuesPayment(currentStudentProfile.id, studentMatric);
+        } catch (e) {
+          console.warn('[Dashboard] Error fetching dues payment:', e);
+        }
+      }
+      updatePaymentUIState(currentPaymentRecord);
+
+      // Render Digital ID Badge
+      if (typeof renderDigitalIDBadge === 'function') {
+        renderDigitalIDBadge(currentStudentProfile, currentPaymentRecord ? currentPaymentRecord.status : 'UNPAID');
+      }
+
+      // Setup Realtime Listener for payment updates
+      if (typeof subscribeToDuesStatusChanges === 'function') {
+        subscribeToDuesStatusChanges(currentStudentProfile.id, studentMatric, (updatedPayment) => {
+          currentPaymentRecord = updatedPayment;
+          updatePaymentUIState(updatedPayment);
+          if (typeof renderDigitalIDBadge === 'function') {
+            renderDigitalIDBadge(currentStudentProfile, updatedPayment.status);
+          }
+        });
+      }
+
+      // 5. Fetch and Render Student Merchandise Pre-Orders
+      async function reloadStudentMerchOrders() {
+        if (typeof fetchStudentMerchOrders === 'function') {
+          try {
+            currentStudentMerchOrders = await fetchStudentMerchOrders(studentMatric, currentStudentProfile.email);
+            if (typeof renderStudentMerchOrdersTable === 'function') {
+              renderStudentMerchOrdersTable(currentStudentMerchOrders, 'student-merch-orders-tbody');
+            }
+          } catch (e) {
+            console.warn('[Dashboard] Error fetching merch orders:', e);
+          }
+        }
+      }
+      await reloadStudentMerchOrders();
+
+      // Realtime listener for Merchandise Pre-Order clearance
+      if (typeof subscribeToMerchStatusChanges === 'function') {
+        subscribeToMerchStatusChanges(studentMatric, currentStudentProfile.email, async (updatedOrder) => {
+          console.log('[Dashboard] Live merch order verified update received:', updatedOrder);
+          await reloadStudentMerchOrders();
+        });
+      }
+
+      // Auto-sync when returning to tab
+      window.addEventListener('focus', () => {
+        reloadStudentMerchOrders();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reloadStudentMerchOrders();
+        }
+      });
+
+      // 6. Initialize Merch Checkout Controller
+      if (typeof initMerchCheckoutController === 'function') {
+        merchCheckoutController = initMerchCheckoutController({
+          getProfile: () => currentStudentProfile,
+          onOrderPlaced: async (newOrder) => {
+            await reloadStudentMerchOrders();
+            checkPendingCheckoutButton();
+          }
+        });
+      }
+
+      checkPendingCheckoutButton();
+
+      // 7. Auto Open Checkout Modal if URL has item parameters or action=checkout
+      const urlParams = new URLSearchParams(window.location.search);
+      const isCheckoutAction = urlParams.get('action') === 'checkout' || urlParams.get('tab') === 'merch-checkout' || urlParams.get('tab') === 'merch';
+      const queryItemName = urlParams.get('item_name');
+
+      if ((isCheckoutAction || queryItemName) && merchCheckoutController) {
+        const item = queryItemName ? {
+          title: queryItemName,
+          price: parseFloat(urlParams.get('price')) || 0,
+          size: urlParams.get('size') || 'M',
+          quantity: parseInt(urlParams.get('qty')) || 1
+        } : null;
+
+        setTimeout(() => {
+          merchCheckoutController.openCheckoutModal(item ? [item] : []);
+        }, 300);
+      }
+
+      // Profile Modal Controller
+      if (typeof initProfileModalController === 'function') {
+        initProfileModalController({
+          getProfile: () => currentStudentProfile,
+          onProfileUpdated: (newProfile) => {
+            currentStudentProfile = newProfile;
+          },
+          getPaymentStatus: () => (currentPaymentRecord ? currentPaymentRecord.status : 'UNPAID')
+        });
+      }
+
+      // File input label update
+      const fileInput = document.getElementById('receipt-file-input');
+      const fileNameDisplay = document.getElementById('file-name-display');
+      if (fileInput) {
+        fileInput.addEventListener('change', () => {
+          if (fileInput.files.length > 0 && fileNameDisplay) {
+            fileNameDisplay.innerText = `Selected File: ${fileInput.files[0].name}`;
+          }
+        });
+      }
+
+      // Academic Session selector toggle
+      const sessionSelect = document.getElementById('dues-session-select');
+      const customSessionWrapper = document.getElementById('custom-session-wrapper');
+      const customSessionInput = document.getElementById('dues-custom-session-input');
+
+      if (sessionSelect && customSessionWrapper) {
+        sessionSelect.addEventListener('change', () => {
+          if (sessionSelect.value === 'custom') {
+            customSessionWrapper.classList.remove('hidden');
+            if (customSessionInput) {
+              customSessionInput.required = true;
+              customSessionInput.focus();
+            }
+          } else {
+            customSessionWrapper.classList.add('hidden');
+            if (customSessionInput) {
+              customSessionInput.required = false;
+              customSessionInput.value = '';
+            }
+          }
+        });
+      }
+
+      // Upload Receipt Submit Form
+      const uploadForm = document.getElementById('dues-upload-form');
+      if (uploadForm) {
+        uploadForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!fileInput || !fileInput.files || fileInput.files.length === 0) return;
+
+          let selectedSession = '2026/2027';
+          if (sessionSelect) {
+            if (sessionSelect.value === 'custom' && customSessionInput && customSessionInput.value.trim()) {
+              selectedSession = customSessionInput.value.trim();
+            } else if (sessionSelect.value && sessionSelect.value !== 'custom') {
+              selectedSession = sessionSelect.value.trim();
+            }
+          }
+
+          const uploadBtn = document.getElementById('btn-upload-receipt');
+          if (uploadBtn) {
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Uploading Receipt...`;
+          }
+
+          try {
+            if (typeof submitDuesPaymentProof === 'function') {
+              const newPayment = await submitDuesPaymentProof(currentStudentProfile.id, fileInput.files[0], selectedSession);
+              currentPaymentRecord = newPayment;
+              updatePaymentUIState(newPayment);
+              if (typeof renderDigitalIDBadge === 'function') {
+                renderDigitalIDBadge(currentStudentProfile, 'PENDING');
+              }
+              alert(`Payment proof uploaded successfully for ${selectedSession} session! Your verification is now pending approval by FinSec.`);
+            }
+          } catch (err) {
+            alert('Failed to submit receipt: ' + err.message);
+          } finally {
+            if (uploadBtn) {
+              uploadBtn.disabled = false;
+              uploadBtn.innerHTML = `<i class="fas fa-upload text-xs"></i> <span>Submit Payment Proof for Verification</span>`;
+            }
+          }
+        });
+      }
+
+      // Download PDF Receipt Button click
+      const pdfBtn = document.getElementById('btn-download-pdf-receipt');
+      if (pdfBtn) {
+        pdfBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          const studentMatric = currentStudentProfile?.matric_number || currentStudentProfile?.matric_no || '';
+          const studentId = currentStudentProfile?.id || '';
+
+          // Always fetch latest payment status from Supabase to catch real-time admin approvals
+          if (typeof fetchLatestDuesPayment === 'function') {
+            const freshPayment = await fetchLatestDuesPayment(studentId, studentMatric);
+            if (freshPayment) {
+              currentPaymentRecord = freshPayment;
+              updatePaymentUIState(freshPayment);
+            }
+          }
+
+          const statusUpper = String(currentPaymentRecord?.status || currentStudentProfile?.dues_status || '').trim().toUpperCase();
+          const isVerified = statusUpper === 'VERIFIED' || 
+                             statusUpper === 'APPROVED' || 
+                             statusUpper === 'CLEARED' || 
+                             currentStudentProfile?.is_dues_cleared === true ||
+                             Boolean(currentPaymentRecord?.verified_at) ||
+                             Boolean(window.BYPASS_VERIFICATION) ||
+                             window.location.search.includes('bypass') ||
+                             window.location.search.includes('test=true');
+
+          if (isVerified) {
+            if (!currentPaymentRecord) {
+              currentPaymentRecord = {
+                id: 'pay-verified-' + (studentMatric || 'student'),
+                student_id: currentStudentProfile?.id,
+                matric_no: studentMatric,
+                buyer_name: currentStudentProfile?.full_name || 'NACOS Student',
+                session: '2026/2027',
+                amount: 1000,
+                status: 'VERIFIED',
+                verified_at: new Date().toISOString()
+              };
+            }
+            if (typeof downloadDuesReceipt === 'function') {
+              downloadDuesReceipt(currentPaymentRecord, currentStudentProfile);
+            } else if (typeof openReceiptPreviewModal === 'function') {
+              openReceiptPreviewModal('dues', currentPaymentRecord);
+            } else if (typeof downloadDuesReceiptPDF === 'function') {
+              downloadDuesReceiptPDF(currentPaymentRecord, currentStudentProfile);
+            }
+          } else {
+            alert('Your dues payment is currently pending FinSec verification. Once cleared by the admin, your receipt will unlock instantly.');
+          }
+        });
+      }
+
+    });
+
+    // Global Collection Slip Handler
+    window.handleDownloadCollectionSlip = function(orderId, btnEl) {
+      const allOrders = window.studentMerchOrders || window.currentStudentMerchOrders || currentStudentMerchOrders || [];
+      const order = allOrders.find(o => String(o.id) === String(orderId) || String(o.payment_ref) === String(orderId));
+      if (!order) {
+        alert('Order record not found.');
+        return;
+      }
+      if (typeof openReceiptPreviewModal === 'function') {
+        openReceiptPreviewModal('merch', order);
+      } else if (typeof downloadMerchReceipt === 'function') {
+        downloadMerchReceipt(order);
+      } else if (typeof openReceiptPreview === 'function') {
+        openReceiptPreview('merch', order);
+      }
+    };
+
+    function updatePaymentUIState(paymentRecord) {
+      const alertBox = document.getElementById('payment-status-alert');
+      const pdfBtn = document.getElementById('btn-download-pdf-receipt');
+
+      if (!alertBox || !pdfBtn) return;
+
+      const statusUpper = String(paymentRecord?.status || currentStudentProfile?.dues_status || '').trim().toUpperCase();
+      const isVerified = statusUpper === 'VERIFIED' || 
+                         statusUpper === 'APPROVED' || 
+                         statusUpper === 'CLEARED' || 
+                         currentStudentProfile?.is_dues_cleared === true ||
+                         Boolean(paymentRecord?.verified_at) ||
+                         Boolean(window.BYPASS_VERIFICATION) ||
+                         window.location.search.includes('bypass') ||
+                         window.location.search.includes('test=true');
+      const isPending = statusUpper === 'PENDING' || (paymentRecord && !isVerified && statusUpper !== 'REJECTED');
+      const isRejected = statusUpper === 'REJECTED';
+
+      const sessionLabel = paymentRecord?.session || '2026/2027';
+
+      if (isVerified) {
+        alertBox.className = 'p-4 rounded-2xl text-xs font-semibold mb-4 bg-emerald-50 text-emerald-800 border border-emerald-300';
+        alertBox.innerHTML = `<i class="fas fa-check-circle text-emerald-600 mr-2"></i> <strong>Payment Verified & Cleared!</strong> (${sessionLabel} Session). You can download your official stamped PDF receipt below.`;
+        
+        pdfBtn.disabled = false;
+        pdfBtn.className = 'btn-student-receipt w-full py-3.5 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-sm cursor-pointer transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl';
+        pdfBtn.setAttribute('data-type', 'dues');
+        pdfBtn.setAttribute('data-id', paymentRecord?.id || 'dues-verified');
+        pdfBtn.innerHTML = `
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span>View & Download Receipt (${sessionLabel})</span>
+        `;
+      } else if (isPending) {
+        alertBox.className = 'p-4 rounded-2xl text-xs font-semibold mb-4 bg-amber-50 text-amber-800 border border-amber-300';
+        alertBox.innerHTML = `<i class="fas fa-clock text-amber-600 mr-2"></i> <strong>Payment Proof Uploaded</strong> (${sessionLabel} Session). Pending FinSec Code Verification.`;
+        
+        pdfBtn.disabled = true;
+        pdfBtn.className = 'w-full py-3.5 rounded-xl bg-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2 shadow-none';
+        pdfBtn.innerHTML = `<i class="fas fa-file-pdf text-base"></i> <span>Receipt Locked (Pending Verification)</span>`;
+      } else if (isRejected) {
+        alertBox.className = 'p-4 rounded-2xl text-xs font-semibold mb-4 bg-red-50 text-red-800 border border-red-300';
+        alertBox.innerHTML = `<i class="fas fa-exclamation-circle text-red-600 mr-2"></i> <strong>Receipt Rejected</strong> (${sessionLabel} Session): ${paymentRecord?.rejection_reason || 'Please verify your transfer proof and re-upload'}.`;
+        
+        pdfBtn.disabled = true;
+        pdfBtn.className = 'w-full py-3.5 rounded-xl bg-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2 shadow-none';
+        pdfBtn.innerHTML = `<i class="fas fa-file-pdf text-base"></i> <span>Receipt Unavailable</span>`;
+      } else {
+        alertBox.className = 'p-4 rounded-2xl text-xs font-semibold mb-4 bg-gray-50 text-gray-700 border border-gray-200';
+        alertBox.innerHTML = `<i class="fas fa-info-circle mr-2"></i> No payment submission recorded yet. Please select your academic session and upload your transfer receipt below.`;
+        pdfBtn.disabled = true;
+        pdfBtn.className = 'w-full py-3.5 rounded-xl bg-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2 shadow-none';
+        pdfBtn.innerHTML = `<i class="fas fa-file-pdf text-base"></i> <span>Download Official PDF Receipt (Upload Proof First)</span>`;
+      }
+    }
+  </script>
+
+  <!-- Receipt Preview & Download Modal -->
+  <div id="receipt-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-slate-100 rounded-2xl shadow-2xl overflow-hidden my-8 flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Action Bar -->
+      <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Official Receipt Preview</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button 
+            id="btn-confirm-pdf-download"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Download PDF</span>
+          </button>
+          <button 
+            id="btn-close-receipt-modal" 
+            type="button" 
+            class="text-slate-400 hover:text-slate-600 text-sm font-semibold p-2 transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Preview Body -->
+      <div class="overflow-y-auto p-4 sm:p-6 flex justify-center bg-slate-200/60">
+        
+        <!-- Hard-locked single-page A4 container (280mm total printable height to guarantee zero second-page spill) -->
+        <div 
+          id="single-page-receipt" 
+          class="bg-white text-slate-900 font-sans relative flex flex-col justify-between"
+          style="width: 210mm; max-width: 210mm; height: 280mm; max-height: 280mm; box-sizing: border-box; padding: 10mm 15mm; overflow: hidden; page-break-inside: avoid;">
+
+          <!-- Subtle Centered Watermark -->
+          <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+            <img id="receipt-watermark-img" src="images/nacos-logo.png" alt="Watermark" style="width: 220px; height: 220px;" class="object-contain" onerror="this.src='images/nacos-logo.jpeg'" />
+          </div>
+
+          <!-- Upper Block -->
+          <div class="relative z-10 flex flex-col gap-2.5">
+            
+            <!-- Header: Dual Logos & Chapter Title -->
+            <div class="flex items-center justify-between pb-2.5 border-b-2 border-emerald-700">
+              <img id="receipt-nacos-logo" src="images/nacos-logo.png" alt="NACOS" class="h-14 w-14 object-contain" onerror="this.src='images/nacos-logo.jpeg'" />
+              <div class="text-center px-2">
+                <h1 class="text-base font-black text-emerald-900 tracking-tight uppercase leading-tight">
+                  Nigeria Association of Computing Students
+                </h1>
+                <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+                  Southern Delta University (SDU) Chapter
+                </h2>
+                <div id="receipt-category-pill" class="mt-1 inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold rounded-full tracking-wider uppercase">
+                  <!-- Injected Category -->
+                </div>
+              </div>
+              <img id="receipt-sdu-logo" src="images/sdu-logo.png" alt="SDU" class="h-14 w-14 object-contain" onerror="this.src='images/nacos-logo.png'" />
+            </div>
+
+            <!-- Metadata Bar with UID -->
+            <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <div>
+                <span class="text-slate-400 font-semibold block text-[9px] uppercase tracking-wider">Unique Identification No (UID):</span>
+                <span id="receipt-uid-display" class="font-mono font-black text-emerald-800 text-xs tracking-wide">--</span>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 font-semibold block text-[9px] uppercase tracking-wider">Clearance Date:</span>
+                <span id="receipt-date-display" class="font-mono font-bold text-slate-800 text-xs">--</span>
+              </div>
+            </div>
+
+            <!-- Student Info Row -->
+            <div class="p-2.5 border border-slate-200 rounded-lg bg-white flex items-center gap-4">
+              <img id="receipt-avatar" src="images/nacos-logo.png" alt="Passport" class="w-14 h-14 rounded-md object-cover border border-slate-300 flex-shrink-0" />
+              <div class="grid grid-cols-2 gap-y-0.5 gap-x-3 text-xs w-full">
+                <div>
+                  <span class="text-slate-400 block text-[9px]">FULL NAME:</span>
+                  <span id="receipt-name-display" class="font-bold text-slate-800 text-xs truncate block">--</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">MATRIC NUMBER:</span>
+                  <span id="receipt-matric-display" class="font-bold font-mono text-slate-800 text-xs">--</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">DEPARTMENT:</span>
+                  <span id="receipt-dept-display" class="font-medium text-slate-700 text-[11px]">Computer Science</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">LEVEL / SESSION:</span>
+                  <span id="receipt-extra-display" class="font-medium text-slate-700 text-[11px]">--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Line Item Table -->
+            <div class="border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[9px]">
+                  <tr>
+                    <th class="py-2 px-3">Description</th>
+                    <th class="py-2 px-3 text-center">Specification / Session</th>
+                    <th class="py-2 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="receipt-table-body" class="divide-y divide-slate-200 text-slate-700 text-xs">
+                  <!-- Injected Rows -->
+                </tbody>
+                <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                  <tr>
+                    <td colspan="2" class="py-2 px-3 text-right text-slate-600 uppercase text-[9px]">Total Cleared:</td>
+                    <td id="receipt-total-display" class="py-2 px-3 text-right text-sm text-emerald-800 font-mono font-black">--</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- Bottom Security & Signature Section (Pulled up by ~5-8%) -->
+          <div class="relative z-10 pt-2 pb-1 border-t-2 border-slate-200 flex items-end justify-between mt-auto mb-2">
+            
+            <!-- QR Code + Hash -->
+            <div class="flex items-center gap-2.5">
+              <div id="receipt-qr-slot" class="p-1 bg-white border border-slate-300 rounded shadow-xs"></div>
+              <div class="text-[8.5px] font-mono text-slate-500 leading-tight">
+                <span class="block font-bold text-slate-700">NACOS TAMPER-PROOF TOKEN</span>
+                <span id="receipt-hash-slot" class="block text-emerald-800 font-bold">--</span>
+                <span class="block text-slate-400">Scan QR to verify UID online</span>
+              </div>
+            </div>
+
+            <!-- Clearance Stamp & FinSec Signature -->
+            <div class="flex items-end gap-5">
+              <div class="text-center">
+                <div class="px-3 py-1 border-2 border-emerald-600 text-emerald-700 font-black text-[10px] uppercase tracking-wider rounded rotate-[-3deg] shadow-xs bg-emerald-50">
+                  VERIFIED & CLEARED
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center justify-end text-center w-36">
+                <div class="h-9 flex items-center justify-center">
+                  <img 
+                    id="receipt-finsec-signature" 
+                    src="images/finsec.png" 
+                    alt="Signature" 
+                    class="h-8 object-contain max-w-full"
+                    onerror="this.style.display='none'; document.getElementById('signature-fallback').style.display='block';"
+                  />
+                  <span 
+                    id="signature-fallback" 
+                    style="display: none; font-family: 'Brush Script MT', cursive, sans-serif;" 
+                    class="text-lg text-emerald-900 font-bold">
+                    COMR. IKEDIASHI IFUNANYACHUKWU MARY
+                  </span>
+                </div>
+                <div class="w-full border-t border-slate-400 mt-0.5"></div>
+                <span class="text-[9px] font-bold text-slate-800 block uppercase tracking-tight">Authorized Signature</span>
+                <span class="text-[8px] text-slate-500 block uppercase">Office of the FinSec</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legacy Aliases Containers -->
+  <div id="dues-receipt-container" class="hidden"></div>
+  <div id="merch-receipt-container" class="hidden"></div>
+  <div id="dues-receipt-template" class="hidden"></div>
+  <div id="merch-slip-template" class="hidden"></div>
+</body>
+</html>

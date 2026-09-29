@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal Sign In | NACOS SDU</title>
+  <meta name="description" content="Official NACOS SDU Student Portal Sign In. Access your digital ID badge, verify departmental dues, and manage profile settings.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen">
+
+  <!-- Navigation Bar (Matches Main Website) -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 sm:h-16 sm:w-16 object-contain group-hover:scale-105 transition-transform" onerror="this.src='https://via.placeholder.com/60?text=NACOS'">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">STUDENT PORTAL</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-4">
+          <a href="index.html" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="register.html" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Register</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center space-x-3">
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-nacos-light text-nacos-green border border-nacos-green/30 text-sm font-semibold hover:bg-nacos-green hover:text-white transition shadow-sm flex items-center space-x-1.5">
+            <i class="fas fa-home text-xs"></i>
+            <span>Main Website</span>
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-12 w-12 object-contain" onerror="this.src='images/nacos-logo.jpeg'">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Create Account
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sign In Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-nacos-dark to-nacos-green p-8 text-center text-white relative">
+        <img src="images/nacos-logo.png" alt="NACOS Badge" class="h-20 w-20 mx-auto mb-3 drop-shadow-md object-contain bg-white/10 p-2 rounded-2xl backdrop-blur-sm" onerror="this.src='https://via.placeholder.com/80?text=NACOS'">
+        <h1 class="text-2xl font-extrabold tracking-tight">Student Sign In</h1>
+        <p class="text-nacos-light text-xs mt-1 font-medium">Access your digital ID badge, verify dues & download receipt</p>
+      </div>
+
+      <!-- Alert Slot for Inactivity & Session Alerts -->
+      <div id="signin-alert-slot" class="px-6 pt-4"></div>
+
+      <!-- Alert Banner -->
+      <div id="signin-alert" class="hidden m-6 p-4 rounded-xl text-sm font-medium"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="signin-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Email Address or Matric Number</label>
+          <div class="relative">
+            <i class="fas fa-user-graduate text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="text" id="signin-email" required placeholder="student@sdu.edu.ng or Matric No"
+              class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green focus:border-nacos-green text-sm transition outline-none">
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1 font-medium">Enter your registered email address or your Matriculation Number.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Password / Matric Number</label>
+          <div class="relative">
+            <i class="fas fa-lock text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="password" id="signin-password" required placeholder="•••••••• or Matric No"
+              class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green focus:border-nacos-green text-sm transition outline-none">
+            <button type="button" onclick="togglePasswordVisibility('signin-password', 'toggle-icon-signin')" class="absolute right-3.5 top-3 text-gray-400 hover:text-nacos-green text-sm focus:outline-none p-1">
+              <i id="toggle-icon-signin" class="fas fa-eye"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1 font-medium">Password chosen at registration or your Matriculation Number.</p>
+        </div>
+
+        <button type="submit" id="btn-signin"
+          class="w-full py-3.5 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-sm transition shadow-lg hover:shadow-xl flex items-center justify-center space-x-2">
+          <span>Sign In</span>
+          <i class="fas fa-arrow-right text-xs"></i>
+        </button>
+
+        <div class="text-center pt-2">
+          <p class="text-xs text-gray-600">Not registered yet? <a href="register.html" class="font-bold text-nacos-green hover:underline">Register as a Student</a></p>
+        </div>
+      </form>
+
+      <!-- Card Footer Info -->
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-500">
+        <p><i class="fas fa-shield-alt text-nacos-green mr-1"></i> Direct Student Database Access</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 text-gray-300 py-6 border-t border-gray-800 text-center text-xs">
+    <p>&copy; 2026 NACOS Southern Delta University Chapter. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    function togglePasswordVisibility(inputId, iconId) {
+      var input = document.getElementById(inputId);
+      var icon = document.getElementById(iconId);
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+          icon.className = 'fas fa-eye-slash';
+        }
+      } else {
+        input.type = 'password';
+        if (icon) {
+          icon.className = 'fas fa-eye';
+        }
+      }
+    }
+  </script>
+
+  <!-- Sign In Controller Scripts -->
+  <script src="js/modules/signin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isSessionExpired = urlParams.get('session_expired') === 'true';
+      const expiredReason = urlParams.get('reason');
+
+      if (isSessionExpired) {
+        // Clear any lingering session identifiers
+        try {
+          sessionStorage.clear();
+          localStorage.removeItem('activeStudent');
+          localStorage.removeItem('nacos_student_session');
+        } catch (e) {}
+
+        const alertSlot = document.getElementById('signin-alert-slot');
+        if (alertSlot) {
+          alertSlot.innerHTML = `
+            <div class="mb-2 p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs flex items-center gap-2.5 shadow-sm">
+              <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <span>${expiredReason || 'You were logged out due to 30 minutes of inactivity. Please sign in again.'}</span>
+            </div>
+          `;
+        }
+      } else {
+        // Redirect if already signed in
+        if (typeof checkSessionState === 'function') {
+          checkSessionState(true, false);
+        }
+      }
+
+      const signinForm = document.getElementById('signin-form');
+      const alertBox = document.getElementById('signin-alert');
+      const passInput = document.getElementById('signin-password');
+
+      function showAlert(msg, isError = false) {
+        alertBox.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-green-50', 'text-green-700', 'border-green-200');
+        alertBox.classList.add('border', isError ? 'bg-red-50' : 'bg-green-50', isError ? 'text-red-700' : 'text-green-700', isError ? 'border-red-200' : 'border-green-200');
+        alertBox.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2"></i> ${msg}`;
+      }
+
+      if (signinForm) {
+        signinForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('signin-email').value;
+          const password = passInput.value;
+          const submitBtn = document.getElementById('btn-signin');
+
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Verifying...`;
+
+          try {
+            if (typeof authenticateStudent !== 'function') {
+              throw new Error('Authentication controller failed to load. Please refresh the page.');
+            }
+            await authenticateStudent(identifier, password);
+            const urlParams = new URLSearchParams(window.location.search);
+            let targetRedirect = urlParams.get('redirect') || 'student-dashboard.html';
+            const action = urlParams.get('action');
+            const tab = urlParams.get('tab');
+            if (action && !targetRedirect.includes('action=')) {
+              targetRedirect += (targetRedirect.includes('?') ? '&' : '?') + 'action=' + encodeURIComponent(action);
+            }
+            if (tab && !targetRedirect.includes('tab=')) {
+              targetRedirect += (targetRedirect.includes('?') ? '&' : '?') + 'tab=' + encodeURIComponent(tab);
+            }
+            window.location.href = targetRedirect;
+          } catch (err) {
+            console.error('[SignIn Page] Error:', err);
+            showAlert(err.message || 'Invalid login details. Please check your credentials.', true);
+            if (passInput) passInput.value = '';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<span>Sign In</span> <i class="fas fa-arrow-right text-xs"></i>`;
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

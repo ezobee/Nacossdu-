@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting to Student Dashboard | NACOS SDU</title>
+  <!-- html2pdf.js CDN for dynamic receipt generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    (function() {
+      const search = window.location.search || '';
+      const hash = window.location.hash || '';
+      window.location.replace('student-dashboard.html' + search + hash);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background-color: #f9fafb; margin: 0; text-align: center;">
+  <div style="background: white; border: 1px solid #e5e7eb; border-radius: 1rem; padding: 2rem; max-width: 400px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <h2 style="color: #005c1a; margin-top: 0;">Loading Student Dashboard...</h2>
+    <p style="color: #6b7280; font-size: 14px;">Redirecting you to your student portal.</p>
+    <a href="student-dashboard.html" style="color: #008726; font-weight: bold; text-decoration: underline;">Click here if not redirected automatically</a>
+  </div>
+
+  <!-- Simplified Merchandise Pre-Orders Table Markup -->
+  <div class="max-w-5xl mx-auto w-full p-4 hidden">
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <th class="py-3 px-4">PAYMENT REF / DATE</th>
+            <th class="py-3 px-4">ITEM(S) ORDERED</th>
+            <th class="py-3 px-4">SIZE & QTY</th>
+            <th class="py-3 px-4">TOTAL PAID</th>
+            <th class="py-3 px-4 text-right">RECEIPT</th>
+          </tr>
+        </thead>
+        <tbody id="merch-orders-table-body" class="divide-y divide-slate-100">
+          <!-- Injected dynamically by js/dashboard.js -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Receipt Preview & Download Modal -->
+  <!-- Receipt Preview & Download Modal -->
+  <div id="receipt-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-slate-100 rounded-2xl shadow-2xl overflow-hidden my-8 flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Action Bar -->
+      <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Official Receipt Preview</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button 
+            id="btn-confirm-pdf-download"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Download PDF</span>
+          </button>
+          <button 
+            id="btn-close-receipt-modal" 
+            type="button" 
+            class="text-slate-400 hover:text-slate-600 text-sm font-semibold p-2 transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Preview Body -->
+      <div class="overflow-y-auto p-4 sm:p-6 flex justify-center bg-slate-200/60">
+        
+        <!-- Hard-locked single-page A4 container (280mm total printable height to guarantee zero second-page spill) -->
+        <div 
+          id="single-page-receipt" 
+          class="bg-white text-slate-900 font-sans relative flex flex-col justify-between"
+          style="width: 210mm; max-width: 210mm; height: 280mm; max-height: 280mm; box-sizing: border-box; padding: 10mm 15mm; overflow: hidden; page-break-inside: avoid;">
+
+          <!-- Subtle Centered Watermark -->
+          <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+            <img id="receipt-watermark-img" src="images/nacos-logo.png" alt="Watermark" style="width: 220px; height: 220px;" class="object-contain" onerror="this.src='images/nacos-logo.jpeg'" />
+          </div>
+
+          <!-- Upper Block -->
+          <div class="relative z-10 flex flex-col gap-2.5">
+            
+            <!-- Header: Dual Logos & Chapter Title -->
+            <div class="flex items-center justify-between pb-2.5 border-b-2 border-emerald-700">
+              <img id="receipt-nacos-logo" src="images/nacos-logo.png" alt="NACOS" class="h-14 w-14 object-contain" onerror="this.src='images/nacos-logo.jpeg'" />
+              <div class="text-center px-2">
+                <h1 class="text-base font-black text-emerald-900 tracking-tight uppercase leading-tight">
+                  Nigeria Association of Computing Students
+                </h1>
+                <h2 class="text-[11px] font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+                  Southern Delta University (SDU) Chapter
+                </h2>
+                <div id="receipt-category-pill" class="mt-1 inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold rounded-full tracking-wider uppercase">
+                  <!-- Injected Category -->
+                </div>
+              </div>
+              <img id="receipt-sdu-logo" src="images/sdu-logo.png" alt="SDU" class="h-14 w-14 object-contain" onerror="this.src='images/nacos-logo.png'" />
+            </div>
+
+            <!-- Metadata Bar with UID -->
+            <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <div>
+                <span class="text-slate-400 font-semibold block text-[9px] uppercase tracking-wider">Unique Identification No (UID):</span>
+                <span id="receipt-uid-display" class="font-mono font-black text-emerald-800 text-xs tracking-wide">--</span>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 font-semibold block text-[9px] uppercase tracking-wider">Clearance Date:</span>
+                <span id="receipt-date-display" class="font-mono font-bold text-slate-800 text-xs">--</span>
+              </div>
+            </div>
+
+            <!-- Student Info Row -->
+            <div class="p-2.5 border border-slate-200 rounded-lg bg-white flex items-center gap-4">
+              <img id="receipt-avatar" src="images/nacos-logo.png" alt="Passport" class="w-14 h-14 rounded-md object-cover border border-slate-300 flex-shrink-0" />
+              <div class="grid grid-cols-2 gap-y-0.5 gap-x-3 text-xs w-full">
+                <div>
+                  <span class="text-slate-400 block text-[9px]">FULL NAME:</span>
+                  <span id="receipt-name-display" class="font-bold text-slate-800 text-xs truncate block">--</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">MATRIC NUMBER:</span>
+                  <span id="receipt-matric-display" class="font-bold font-mono text-slate-800 text-xs">--</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">DEPARTMENT:</span>
+                  <span id="receipt-dept-display" class="font-medium text-slate-700 text-[11px]">Computer Science</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[9px]">LEVEL / SESSION:</span>
+                  <span id="receipt-extra-display" class="font-medium text-slate-700 text-[11px]">--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Line Item Table -->
+            <div class="border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[9px]">
+                  <tr>
+                    <th class="py-2 px-3">Description</th>
+                    <th class="py-2 px-3 text-center">Specification / Session</th>
+                    <th class="py-2 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="receipt-table-body" class="divide-y divide-slate-200 text-slate-700 text-xs">
+                  <!-- Injected Rows -->
+                </tbody>
+                <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                  <tr>
+                    <td colspan="2" class="py-2 px-3 text-right text-slate-600 uppercase text-[9px]">Total Cleared:</td>
+                    <td id="receipt-total-display" class="py-2 px-3 text-right text-sm text-emerald-800 font-mono font-black">--</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- Bottom Security & Signature Section (Pulled up by ~5-8%) -->
+          <div class="relative z-10 pt-2 pb-1 border-t-2 border-slate-200 flex items-end justify-between mt-auto mb-2">
+            
+            <!-- QR Code + Hash -->
+            <div class="flex items-center gap-2.5">
+              <div id="receipt-qr-slot" class="p-1 bg-white border border-slate-300 rounded shadow-xs"></div>
+              <div class="text-[8.5px] font-mono text-slate-500 leading-tight">
+                <span class="block font-bold text-slate-700">NACOS TAMPER-PROOF TOKEN</span>
+                <span id="receipt-hash-slot" class="block text-emerald-800 font-bold">--</span>
+                <span class="block text-slate-400">Scan QR to verify UID online</span>
+              </div>
+            </div>
+
+            <!-- Clearance Stamp & FinSec Signature -->
+            <div class="flex items-end gap-5">
+              <div class="text-center">
+                <div class="px-3 py-1 border-2 border-emerald-600 text-emerald-700 font-black text-[10px] uppercase tracking-wider rounded rotate-[-3deg] shadow-xs bg-emerald-50">
+                  VERIFIED & CLEARED
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center justify-end text-center w-36">
+                <div class="h-9 flex items-center justify-center">
+                  <img 
+                    id="receipt-finsec-signature" 
+                    src="images/finsec.png" 
+                    alt="Signature" 
+                    class="h-8 object-contain max-w-full"
+                    onerror="this.style.display='none'; document.getElementById('signature-fallback').style.display='block';"
+                  />
+                  <span 
+                    id="signature-fallback" 
+                    style="display: none; font-family: 'Brush Script MT', cursive, sans-serif;" 
+                    class="text-lg text-emerald-900 font-bold">
+                    COMR. IKEDIASHI IFUNANYACHUKWU MARY
+                  </span>
+                </div>
+                <div class="w-full border-t border-slate-400 mt-0.5"></div>
+                <span class="text-[9px] font-bold text-slate-800 block uppercase tracking-tight">Authorized Signature</span>
+                <span class="text-[8px] text-slate-500 block uppercase">Office of the FinSec</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

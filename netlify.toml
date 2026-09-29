@@ -1,0 +1,58 @@
+# Netlify Build and Configuration File for NACOS SDU
+
+[build]
+  # Publish directory is root (where index.html is located)
+  publish = "."
+  command = ""
+
+[build.environment]
+  NODE_VERSION = "18"
+
+# Redirect rules for extensionless URLs
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/announcements"
+  to = "/announcements.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/dues"
+  to = "/dues.html"
+  status = 200
+
+[[redirects]]
+  from = "/executives"
+  to = "/executives.html"
+  status = 200
+
+[[redirects]]
+  from = "/merch"
+  to = "/merch.html"
+  status = 200
+
+[[redirects]]
+  from = "/register"
+  to = "/register.html"
+  status = 200
+
+[[redirects]]
+  from = "/reviews"
+  to = "/reviews.html"
+  status = 200
+
+# Custom headers for caching and security
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

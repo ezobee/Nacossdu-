@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Departmental Notices & Bulletins | NACOS SDU</title>
+  <meta name="description" content="Official NACOS announcements, academic notices, hackathons, and dues deadlines for Southern Delta University NACOS students.">
+  <meta property="og:title" content="Official Departmental Notices & Bulletins | NACOS SDU">
+  <meta property="og:description" content="Official NACOS bulletins, academic notices, hackathons, and announcements from NACOS SDU.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Supabase JS CDN (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Header -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform" onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-bold text-nacos-green">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register Student
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-bold text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Join NACOS Today
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Navigation -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Announcements</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-nacos text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block px-4 py-1.5 bg-white/10 rounded-full text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/20">
+        Official Student Bulletins
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold font-heading mb-4">Departmental Announcements</h1>
+      <p class="text-emerald-100 max-w-2xl mx-auto text-base sm:text-lg font-normal mb-6">
+        Stay informed about academic circulars, timetable updates, dues deadlines, hackathons, and faculty events.
+      </p>
+
+      <!-- CTA Above The Fold -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="register.html" class="px-6 py-3 bg-white text-nacos-dark font-bold rounded-xl shadow-lg hover:bg-emerald-50 transition text-sm flex items-center gap-2">
+          <i class="fas fa-user-plus text-nacos-green"></i>
+          <span>Register Student Profile</span>
+        </a>
+        <a href="dues.html" class="px-6 py-3 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl border border-white/20 backdrop-blur-md transition text-sm flex items-center gap-2">
+          <i class="fas fa-receipt"></i>
+          <span>Pay Annual Dues</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar -->
+  <section class="py-6 bg-white border-b border-gray-200 sticky top-20 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <!-- Category Badges Filter -->
+        <div class="flex items-center space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+          <button onclick="filterAnnouncements('all')" class="notice-filter-btn px-4 py-2 bg-nacos-green text-white text-xs font-bold rounded-xl transition shrink-0">
+            All Bulletins
+          </button>
+          <button onclick="filterAnnouncements('academic')" class="notice-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            Academic
+          </button>
+          <button onclick="filterAnnouncements('workshop')" class="notice-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            Workshops & Events
+          </button>
+          <button onclick="filterAnnouncements('deadline')" class="notice-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            Dues & Deadlines
+          </button>
+        </div>
+
+        <!-- Live Search Input -->
+        <div class="relative w-full md:w-72">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 text-sm">
+            <i class="fas fa-search"></i>
+          </span>
+          <input type="text" id="notice-search" onkeyup="searchAnnouncements()" placeholder="Search notices..." class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-nacos-green">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Notices Grid -->
+  <section class="py-12 bg-gray-50 flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div id="notices-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Dynamic Bulletins populate here from Supabase / Admin CMS -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Notice Detail Modal -->
+  <div id="notice-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('notice-modal')" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 z-50 shadow-2xl relative animate-fade-in">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+        <span id="modal-notice-category" class="px-3 py-1 bg-emerald-100 text-nacos-dark text-xs font-bold rounded-full">Academic</span>
+        <button onclick="closeModal('notice-modal')" class="text-gray-400 hover:text-gray-700 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <h3 id="modal-notice-title" class="text-2xl font-bold font-heading text-gray-900 mb-2"></h3>
+      <p id="modal-notice-date" class="text-xs text-gray-400 mb-4"></p>
+      <div id="modal-notice-body" class="text-gray-600 text-sm leading-relaxed mb-6"></div>
+      <button onclick="closeModal('notice-modal')" class="w-full py-3 bg-nacos-green text-white font-bold rounded-xl hover:bg-nacos-dark transition">
+        Close Bulletin
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 mt-auto border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Empowering computing students through leadership, innovation, and academic support.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="hover:text-nacos-green transition">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="hover:text-nacos-green transition">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="text-nacos-green font-bold">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="hover:text-nacos-green transition">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="hover:text-nacos-green transition">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="hover:text-nacos-green transition">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+          <div class="mt-4 p-3 bg-gray-800/80 rounded-xl text-xs text-emerald-300 border border-emerald-500/20 flex items-center gap-2">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>24-Hour Response SLA Guaranteed</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="thankyou.html" class="hover:text-gray-400 transition">Confirmation</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile CTA Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let currentAnnouncements = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDynamicAnnouncements();
+    });
+
+    async function loadDynamicAnnouncements() {
+      let notices = [];
+
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('website_announcements')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (!error && data && data.length > 0) notices = data;
+        } catch (err) {}
+      }
+
+
+
+      if (notices.length === 0) {
+        notices = [
+          {
+            id: 'notice_seed_1',
+            title: 'Official 2026 Faculty Departmental Dues Collection Open',
+            category: 'Dues & Deadlines',
+            date_str: 'Aug 2026',
+            excerpt: 'All 100L - 400L students are reminded to settle their annual NACOS association dues before the departmental clearance deadline.',
+            body: 'Notice to all Computing Students across all departments (CS, Cyber Security, Data Science, ICT, IST, Software Engineering, etc.):\n\nThe portal for NACOS SDU Annual Association Dues payment is now active.\n\nStudents are advised to make payment directly to the designated official bank account and upload or verify payment receipt with the Financial Secretary to obtain clearance.'
+          },
+          {
+            id: 'notice_seed_2',
+            title: 'Annual CodeHack & Innovation Hackathon Registration',
+            category: 'Workshops & Events',
+            date_str: 'Aug 2026',
+            excerpt: 'Registration is now open for the faculty-wide hackathon. Teams of up to 4 students can register to build groundbreaking solutions.',
+            body: 'Calling all student software engineers, designers, and innovators!\n\nThe annual NACOS SDU CodeHack competition is set to take place next month. Cash prizes, cloud credits, and internship opportunities await winning teams.\n\nForm teams of 2 to 4 members and register early.'
+          },
+          {
+            id: 'notice_seed_3',
+            title: 'Departmental Academic Mentorship & Tutorial Sessions',
+            category: 'Academic',
+            date_str: 'Jul 2026',
+            excerpt: 'Free peer-to-peer coding tutorials and mathematics review classes scheduled for 100L and 200L students every weekend.',
+            body: 'To foster academic excellence, the NACOS Academic Committee will be hosting weekly study group sessions covering Data Structures, Discrete Mathematics, and Object-Oriented Programming in Java and Python.\n\nAll computing students are welcome to participate.'
+          }
+        ];
+      }
+
+      currentAnnouncements = notices;
+      const grid = document.getElementById('notices-grid');
+      grid.innerHTML = '';
+
+      if (notices.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+            <div class="w-16 h-16 bg-nacos-light text-nacos-green rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+              <i class="fas fa-bullhorn"></i>
+            </div>
+            <h3 class="text-xl font-bold font-heading text-gray-900 mb-1">No Announcements Posted Yet</h3>
+            <p class="text-xs text-gray-500 max-w-md mx-auto">Official bulletins and academic notices posted by the executive admin will appear here live.</p>
+          </div>
+        `;
+        return;
+      }
+
+      notices.forEach((notice, index) => {
+        const card = document.createElement('div');
+        const catKey = (notice.category || '').toLowerCase();
+        let dataCat = 'academic';
+        if (catKey.includes('workshop') || catKey.includes('event')) dataCat = 'workshop';
+        if (catKey.includes('dues') || catKey.includes('deadline')) dataCat = 'deadline';
+
+        card.className = 'notice-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover-lift flex flex-col animate-fade-in';
+        card.dataset.category = dataCat;
+
+        card.innerHTML = `
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 bg-emerald-100 text-nacos-dark text-xs font-bold rounded-full">${notice.category || 'Academic'}</span>
+                <span class="text-xs text-gray-400"><i class="far fa-calendar-alt mr-1"></i> ${notice.date_str || '2026'}</span>
+              </div>
+              <h3 class="notice-title text-xl font-bold font-heading text-gray-900 mb-2">${notice.title}</h3>
+              <p class="notice-excerpt text-gray-600 text-sm line-clamp-3 mb-4">${notice.excerpt || ''}</p>
+            </div>
+            <button type="button" onclick="openNoticeModalByIndex(${index})" class="w-full py-2.5 bg-nacos-light hover:bg-nacos-green hover:text-white text-nacos-dark font-semibold text-xs rounded-xl transition text-center cursor-pointer">
+              View Full Bulletin <i class="fas fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterAnnouncements(category) {
+      const cards = document.querySelectorAll('.notice-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function searchAnnouncements() {
+      const query = document.getElementById('notice-search').value.toLowerCase();
+      const cards = document.querySelectorAll('.notice-card');
+      cards.forEach(card => {
+        const title = card.querySelector('.notice-title').textContent.toLowerCase();
+        const excerpt = card.querySelector('.notice-excerpt').textContent.toLowerCase();
+        if (title.includes(query) || excerpt.includes(query)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function openNoticeModalByIndex(index) {
+      const notice = currentAnnouncements[index];
+      if (!notice) return;
+      document.getElementById('modal-notice-title').textContent = notice.title || '';
+      document.getElementById('modal-notice-date').textContent = notice.date_str || (notice.created_at ? new Date(notice.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '2026');
+      document.getElementById('modal-notice-category').textContent = notice.category || 'Academic';
+      
+      const bodyContainer = document.getElementById('modal-notice-body');
+      if (bodyContainer) {
+        const text = notice.body || notice.excerpt || '';
+        const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (paragraphs.length > 0) {
+          bodyContainer.innerHTML = paragraphs.map(p => `<p class="mb-3">${escapeHtml(p)}</p>`).join('');
+        } else {
+          bodyContainer.textContent = text;
+        }
+      }
+      openModal('notice-modal');
+    }
+
+    function openNoticeModal(title, date, category, body) {
+      document.getElementById('modal-notice-title').textContent = title || '';
+      document.getElementById('modal-notice-date').textContent = date || '2026';
+      document.getElementById('modal-notice-category').textContent = category || 'Academic';
+      const bodyContainer = document.getElementById('modal-notice-body');
+      if (bodyContainer) {
+        const text = body || '';
+        const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (paragraphs.length > 0) {
+          bodyContainer.innerHTML = paragraphs.map(p => `<p class="mb-3">${escapeHtml(p)}</p>`).join('');
+        } else {
+          bodyContainer.textContent = text;
+        }
+      }
+      openModal('notice-modal');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
+

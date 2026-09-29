@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You | Submission Confirmation | NACOS SDU</title>
+  <meta name="description" content="Thank you for your submission to NACOS Southern Delta University Chapter. Your registration, dues payment, or review has been successfully received.">
+  <meta property="og:title" content="Thank You | NACOS SDU">
+  <meta property="og:description" content="Submission confirmation and next steps for NACOS SDU members.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Supabase JS CDN (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Header / Navigation Bar -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo"
+            class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform"
+            onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register Student
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Join NACOS Today
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Navigation -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Submission Confirmed</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section CTA Above Fold -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center flex flex-col items-center justify-center space-y-8">
+    
+    <!-- Success Icon Pulse -->
+    <div class="relative flex items-center justify-center">
+      <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-emerald-100 text-nacos-green flex items-center justify-center text-4xl sm:text-5xl shadow-xl animate-pulse">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center text-xs text-yellow-950 font-bold shadow">
+        <i class="fas fa-bolt"></i>
+      </div>
+    </div>
+
+    <!-- Dynamic Heading & Context Copy -->
+    <div class="space-y-3">
+      <h1 id="thankyou-title" class="text-3xl sm:text-4xl font-extrabold font-heading text-nacos-dark">
+        Thank You for Your Submission!
+      </h1>
+      <p id="thankyou-desc" class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed">
+        Your information has been successfully logged. The NACOS Southern Delta University Chapter executive team is processing your record.
+      </p>
+    </div>
+
+    <!-- 24-Hour Response Time Promise Badge -->
+    <div class="w-full p-6 bg-white border border-emerald-200 rounded-2xl shadow-sm text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-nacos-light text-nacos-dark flex items-center justify-center text-lg shrink-0 mt-0.5">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-gray-900 text-sm sm:text-base">Response Time SLA Promise</h2>
+          <p class="text-xs text-gray-600 mt-0.5">
+            We promise to verify dues receipts, register membership IDs, or answer support tickets within <strong>24 hours</strong>.
+          </p>
+        </div>
+      </div>
+      <a href="executives.html" class="shrink-0 text-xs font-bold text-nacos-green hover:underline">
+        Contact Exco Direct <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+    <!-- CTA Buttons Above Fold / Next Actions -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full pt-2">
+      <a href="merch.html" class="w-full sm:w-auto px-6 py-3.5 bg-nacos-green text-white font-bold rounded-xl shadow-md hover:bg-nacos-dark transition flex items-center justify-center space-x-2 text-sm">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Explore Merch Store</span>
+      </a>
+      <a href="blog.html" class="w-full sm:w-auto px-6 py-3.5 bg-nacos-light text-nacos-dark font-bold rounded-xl border border-nacos-green/20 hover:bg-nacos-green hover:text-white transition flex items-center justify-center space-x-2 text-sm">
+        <i class="fas fa-newspaper"></i>
+        <span>Read Tech Blog</span>
+      </a>
+      <a href="index.html" class="w-full sm:w-auto px-6 py-3.5 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition flex items-center justify-center space-x-2 text-sm">
+        <i class="fas fa-home"></i>
+        <span>Return Home</span>
+      </a>
+    </div>
+
+    <!-- Contextual Links -->
+    <div class="pt-6 border-t border-gray-200/80 w-full grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-gray-600 font-medium">
+      <a href="announcements.html" class="p-3 bg-white border border-gray-100 rounded-xl hover:text-nacos-green hover:shadow-sm transition">
+        <i class="fas fa-bullhorn text-nacos-green block mb-1 text-sm"></i>
+        Announcements
+      </a>
+      <a href="dues.html" class="p-3 bg-white border border-gray-100 rounded-xl hover:text-nacos-green hover:shadow-sm transition">
+        <i class="fas fa-receipt text-nacos-green block mb-1 text-sm"></i>
+        Pay Dues
+      </a>
+      <a href="reviews.html" class="p-3 bg-white border border-gray-100 rounded-xl hover:text-nacos-green hover:shadow-sm transition">
+        <i class="fas fa-star text-nacos-green block mb-1 text-sm"></i>
+        Write Review
+      </a>
+      <a href="privacy.html" class="p-3 bg-white border border-gray-100 rounded-xl hover:text-nacos-green hover:shadow-sm transition">
+        <i class="fas fa-user-shield text-nacos-green block mb-1 text-sm"></i>
+        Privacy Policy
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Sticky Mobile CTA -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 border-t border-gray-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Building the next generation of computing professionals and digital innovators.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="hover:text-nacos-green transition">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="hover:text-nacos-green transition">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="hover:text-nacos-green transition">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="hover:text-nacos-green transition">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="hover:text-nacos-green transition">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="text-nacos-green font-bold">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="register.html" class="hover:text-gray-400 transition">Student Portal</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Custom dynamic query parameter parser for customized Thank You page copy
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const type = urlParams.get('type');
+      
+      const titleEl = document.getElementById('thankyou-title');
+      const descEl = document.getElementById('thankyou-desc');
+
+      if (type === 'register') {
+        if (titleEl) titleEl.textContent = "Registration Received Successfully!";
+        if (descEl) descEl.textContent = "Your NACOS SDU student profile has been submitted. Our executive team will verify your matriculation details within 24 hours.";
+      } else if (type === 'dues') {
+        if (titleEl) titleEl.textContent = "Dues Payment Info Logged!";
+        if (descEl) descEl.textContent = "Thank you for initiating your annual departmental dues payment. Send your payment receipt string to our official WhatsApp officer for instant clearance.";
+      } else if (type === 'review') {
+        if (titleEl) titleEl.textContent = "Thank You for Your Review!";
+        if (descEl) descEl.textContent = "Your feedback helps us continuously improve computing student welfare and event execution at Southern Delta University.";
+      } else if (type === 'merch') {
+        if (titleEl) titleEl.textContent = "Merch Pre-Order Received!";
+        if (descEl) descEl.textContent = "Your official NACOS merchandise reservation has been logged. Our social director will contact you shortly regarding collection.";
+      } else if (type === 'contact') {
+        if (titleEl) titleEl.textContent = "Inquiry Logged!";
+        if (descEl) descEl.textContent = "Your request has been routed to the relevant executive officer. Expect a full response within 24 hours under our SLA promise.";
+      }
+    });
+  </script>
+</body>
+</html>

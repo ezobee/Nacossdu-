@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal Login | NACOS SDU</title>
+  <meta name="description" content="Official NACOS Southern Delta University Chapter Executive Admin Portal Login.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen antialiased">
+
+  <!-- Navigation Bar -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.jpeg" alt="NACOS Logo" class="h-14 w-14 sm:h-16 sm:w-16 object-contain rounded-2xl group-hover:scale-105 transition-transform" onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Executive Admin Access</span>
+          </div>
+        </a>
+
+        <div class="flex items-center space-x-3">
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold transition flex items-center space-x-1.5">
+            <i class="fas fa-home text-xs"></i>
+            <span>Main Website</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Login Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10">
+    <div class="w-full max-w-md bg-white rounded-3xl p-8 shadow-xl border border-gray-100 text-center space-y-6">
+      
+      <div class="w-16 h-16 bg-nacos-light text-nacos-green rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-sm">
+        <i class="fas fa-lock"></i>
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-extrabold font-heading text-gray-900">Admin Portal Login</h1>
+        <p class="text-xs text-gray-500 mt-1 font-medium">Sign in with Supabase official credentials to manage content and verifications.</p>
+      </div>
+
+      <!-- Login Error Alert Banner -->
+      <div id="admin-login-alert" class="hidden p-3.5 rounded-xl text-xs font-semibold text-left bg-red-50 text-red-700 border border-red-200">
+        <i class="fas fa-exclamation-triangle mr-1.5"></i> <span id="admin-login-alert-text">Invalid administrative credentials</span>
+      </div>
+
+      <!-- Admin Login Form -->
+      <form id="admin-login-form" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Admin / FinSec Email Address</label>
+          <div class="relative">
+            <i class="fas fa-envelope text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="email" id="admin-email" required placeholder="admin@nacos-sdu.edu.ng" class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green outline-none text-sm transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Security Password</label>
+          <div class="relative">
+            <i class="fas fa-key text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="password" id="admin-password" required placeholder="••••••••" class="w-full pl-11 pr-11 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green outline-none text-sm transition">
+            <button type="button" onclick="togglePasswordVisibility('admin-password', 'admin-toggle-icon')" class="absolute right-3.5 top-3.5 text-gray-400 hover:text-nacos-green focus:outline-none" title="Toggle password visibility">
+              <i id="admin-toggle-icon" class="fas fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="admin-login-btn" class="w-full py-3.5 bg-nacos-green hover:bg-nacos-dark text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2 cursor-pointer">
+          <i class="fas fa-sign-in-alt mr-1"></i>
+          <span>Authenticate Admin Portal</span>
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-gray-100 flex items-center justify-center gap-2 text-[11px] text-gray-500">
+        <i class="fas fa-shield-alt text-emerald-600"></i>
+        <span>Supports General Admins & Financial Secretary</span>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 text-gray-400 py-6 text-center text-xs border-t border-gray-800">
+    <p>&copy; 2026 NACOS Southern Delta University Chapter. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye text-sm';
+      }
+    }
+  </script>
+  <script src="js/admin-login.js"></script>
+</body>
+</html>

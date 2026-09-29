@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Membership Registration Portal | NACOS SDU</title>
+  <meta name="description" content="Official NACOS SDU Student Membership Registration Portal. Register your profile to access chapter events, dues verification, and hackathons.">
+  <meta property="og:title" content="Student Membership Registration Portal | NACOS SDU">
+  <meta property="og:description" content="Official NACOS SDU Student Membership Registration Portal. Access events, dues clearance, and student portals.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Supabase JS Client v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Navigation Bar -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform" onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register Student
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-bold text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="dues.html" class="block w-full text-center py-3 bg-nacos-light text-nacos-dark font-semibold rounded-xl hover:bg-emerald-100 transition border border-emerald-600/20">
+          Pay Annual Dues
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Navigation -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Student Registration</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-nacos text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl sm:text-5xl font-extrabold font-heading mb-3">Student Membership Registration</h1>
+      <p class="text-emerald-100 max-w-xl mx-auto text-sm sm:text-base font-normal mb-6">
+        Register your profile in the official SDU NACOS database to access tech bootcamps, dues clearance, and student portals.
+      </p>
+
+      <!-- CTA Above The Fold -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="#nacos-register-form" class="px-6 py-3 bg-white text-nacos-dark font-bold rounded-xl shadow-lg hover:bg-emerald-50 transition text-sm flex items-center gap-2">
+          <i class="fas fa-pen-to-square text-nacos-green"></i>
+          <span>Fill Form Below</span>
+        </a>
+        <a href="dues.html" class="px-6 py-3 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl border border-white/20 backdrop-blur-md transition text-sm flex items-center gap-2">
+          <i class="fas fa-receipt"></i>
+          <span>Pay Dues</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registration Form Section -->
+  <section class="py-12 bg-gray-50 flex-1">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Container for Dynamic Registration Success Card -->
+      <div id="registration-result-container"></div>
+
+      <!-- Main Form Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-100">
+        
+        <div class="mb-8 border-b border-gray-100 pb-4">
+          <h2 class="text-2xl font-bold font-heading text-gray-900">Student Profile Information</h2>
+          <p class="text-xs text-gray-500 mt-1">Fields marked with <span class="text-red-500">*</span> are required</p>
+        </div>
+
+        <form id="nacos-register-form" class="space-y-6">
+          
+          <!-- Full Name -->
+          <div>
+            <label for="reg-full-name" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+              Full Name <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <i class="fas fa-user"></i>
+              </span>
+              <input type="text" id="reg-full-name" required placeholder="e.g. Chukwuemeka Emmanuel David" class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm">
+            </div>
+          </div>
+
+          <!-- Matriculation Number & Department (Grid 2 Cols) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            
+            <div>
+              <label for="reg-matric-no" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Matriculation Number <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-id-card"></i>
+                </span>
+                <input type="text" id="reg-matric-no" required placeholder="FOC/21/001133" oninput="this.value = this.value.toUpperCase()" class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm uppercase">
+              </div>
+              <span class="text-[11px] text-gray-400 mt-1 block">Format: e.g. FOC/21/001133</span>
+            </div>
+
+            <div>
+              <label for="reg-department" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Department <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-graduation-cap"></i>
+                </span>
+                <select id="reg-department" required class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm bg-white">
+                  <option value="" disabled selected>Select Department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Cyber Security">Cyber Security</option>
+                  <option value="Data Science and Analytics">Data Science and Analytics</option>
+                  <option value="Information and Communication Technology">Information and Communication Technology</option>
+                  <option value="Information Systems">Information Systems</option>
+                  <option value="Information Systems and Technology">Information Systems and Technology</option>
+                  <option value="Library and Information Science">Library and Information Science</option>
+                  <option value="Software Engineering">Software Engineering</option>
+                </select>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Level & Email (Grid 2 Cols) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            
+            <div>
+              <label for="reg-level" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Academic Level <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-layer-group"></i>
+                </span>
+                <select id="reg-level" required class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm bg-white">
+                  <option value="" disabled selected>Select Level</option>
+                  <option value="100 Level">100 Level</option>
+                  <option value="200 Level">200 Level</option>
+                  <option value="300 Level">300 Level</option>
+                  <option value="400 Level">400 Level</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Email Address <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-envelope"></i>
+                </span>
+                <input type="email" id="reg-email" required placeholder="student@sdu.edu.ng" class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm">
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Phone Number -->
+          <div>
+            <label for="reg-phone" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+              Phone / WhatsApp Number <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <i class="fas fa-phone"></i>
+              </span>
+              <input type="tel" id="reg-phone" required placeholder="08123456789" class="w-full pl-10 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm">
+            </div>
+          </div>
+
+          <!-- Password & Confirm Password Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label for="reg-password" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Create Password <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-lock"></i>
+                </span>
+                <input type="password" id="reg-password" minlength="6" required placeholder="••••••••" class="w-full pl-10 pr-10 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm">
+                <button type="button" onclick="togglePasswordVisibility('reg-password', 'toggle-icon-reg-pass')" class="absolute right-3.5 top-3.5 text-gray-400 hover:text-nacos-green text-sm focus:outline-none">
+                  <i id="toggle-icon-reg-pass" class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-confirm-password" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Confirm Password <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <i class="fas fa-lock"></i>
+                </span>
+                <input type="password" id="reg-confirm-password" minlength="6" required placeholder="••••••••" class="w-full pl-10 pr-10 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green focus:border-nacos-green transition text-sm">
+                <button type="button" onclick="togglePasswordVisibility('reg-confirm-password', 'toggle-icon-reg-confirm')" class="absolute right-3.5 top-3.5 text-gray-400 hover:text-nacos-green text-sm focus:outline-none">
+                  <i id="toggle-icon-reg-confirm" class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4">
+            <button type="submit" id="register-submit-btn" class="w-full py-4 bg-nacos-green hover:bg-nacos-dark text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 text-base flex items-center justify-center space-x-2">
+              <i class="fas fa-paper-plane"></i>
+              <span>Submit Registration</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 mt-auto border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Empowering computing students through leadership, innovation, and academic support.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="hover:text-nacos-green transition">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="hover:text-nacos-green transition">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="hover:text-nacos-green transition">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="text-nacos-green font-bold">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="hover:text-nacos-green transition">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="hover:text-nacos-green transition">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+          <div class="mt-4 p-3 bg-gray-800/80 rounded-xl text-xs text-emerald-300 border border-emerald-500/20 flex items-center gap-2">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>24-Hour Registration Verification SLA</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="thankyou.html" class="hover:text-gray-400 transition">Confirmation</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile CTA Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function togglePasswordVisibility(inputId, iconId) {
+      var input = document.getElementById(inputId);
+      var icon = document.getElementById(iconId);
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+          icon.className = 'fas fa-eye-slash';
+        }
+      } else {
+        input.type = 'password';
+        if (icon) {
+          icon.className = 'fas fa-eye';
+        }
+      }
+    }
+  </script>
+  <script src="js/register.js"></script>
+</body>
+</html>

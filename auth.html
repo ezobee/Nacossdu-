@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Auth Portal | NACOS SDU</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col justify-between">
+
+  <!-- Simple Brand Navbar Header -->
+  <header class="bg-white border-b border-gray-100 py-4 px-6 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-12 w-12 object-contain group-hover:scale-105 transition" onerror="this.src='https://via.placeholder.com/60?text=NACOS'">
+        <div>
+          <span class="block font-bold text-lg text-nacos-dark leading-tight">NACOS SDU</span>
+          <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">STUDENT PORTAL</span>
+        </div>
+      </a>
+      <a href="index.html" class="text-sm font-semibold text-nacos-green hover:text-nacos-dark transition flex items-center space-x-1">
+        <i class="fas fa-arrow-left text-xs"></i>
+        <span>Back to Main Website</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Auth Card Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-nacos-dark to-nacos-green p-8 text-center text-white relative">
+        <img src="images/nacos-logo.png" alt="NACOS Badge" class="h-20 w-20 mx-auto mb-3 drop-shadow-md object-contain bg-white/10 p-2 rounded-2xl backdrop-blur-sm" onerror="this.src='https://via.placeholder.com/80?text=NACOS'">
+        <h1 class="text-2xl font-extrabold tracking-tight">Student Login</h1>
+        <p class="text-nacos-light text-xs mt-1 font-medium">Access your digital ID badge, verify dues & download receipt</p>
+      </div>
+
+      <!-- Alert Banner -->
+      <div id="auth-alert" class="hidden m-6 p-4 rounded-xl text-sm font-medium"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Email Address / Matriculation Number</label>
+          <div class="relative">
+            <i class="fas fa-user text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="text" id="login-identifier" required placeholder="student@nacossdu.org or SDU/2023/CS/001" oninput="if (!this.value.includes('@')) this.value = this.value.toUpperCase()"
+              class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green focus:border-nacos-green text-sm transition outline-none uppercase">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Password</label>
+          <div class="relative">
+            <i class="fas fa-lock text-gray-400 absolute left-4 top-3.5 text-sm"></i>
+            <input type="password" id="login-password" required placeholder="••••••••"
+              class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-nacos-green focus:border-nacos-green text-sm transition outline-none">
+            <button type="button" onclick="togglePasswordVisibility('login-password', 'toggle-icon-login')" class="absolute right-3.5 top-3 text-gray-400 hover:text-nacos-green text-sm focus:outline-none p-1">
+              <i id="toggle-icon-login" class="fas fa-eye"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1 font-medium">Initial password is your Matriculation Number submitted during registration.</p>
+        </div>
+
+        <button type="submit" id="btn-login"
+          class="w-full py-3.5 rounded-xl bg-nacos-green hover:bg-nacos-dark text-white font-bold text-sm transition shadow-lg hover:shadow-xl flex items-center justify-center space-x-2">
+          <span>Sign In to Dashboard</span>
+          <i class="fas fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+
+      <!-- Card Footer info -->
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-500">
+        <p><i class="fas fa-shield-alt text-nacos-green mr-1"></i> 100% Encrypted & RLS Protected Access</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-gray-100 py-4 text-center text-xs text-gray-500">
+    <p>&copy; 2026 NACOS Southern Delta University Chapter. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Helper Scripts -->
+  <script>
+    function togglePasswordVisibility(inputId, iconId) {
+      var input = document.getElementById(inputId);
+      var icon = document.getElementById(iconId);
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+          icon.className = 'fas fa-eye-slash';
+        }
+      } else {
+        input.type = 'password';
+        if (icon) {
+          icon.className = 'fas fa-eye';
+        }
+      }
+    }
+  </script>
+
+  <!-- Script setup for Auth Logic -->
+  <script src="js/modules/signin.js"></script>
+  <script>
+    // On Load: Check if already logged in → redirect authenticated users to dashboard
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (typeof checkSessionState === 'function') {
+        checkSessionState(true, false);
+      }
+
+      const loginForm = document.getElementById('login-form');
+      const alertBox = document.getElementById('auth-alert');
+
+      function showAlert(msg, isError = false) {
+        alertBox.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-green-50', 'text-green-700', 'border-green-200');
+        alertBox.classList.add('border', isError ? 'bg-red-50' : 'bg-green-50', isError ? 'text-red-700' : 'text-green-700', isError ? 'border-red-200' : 'border-green-200');
+        alertBox.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2"></i> ${msg}`;
+      }
+
+      // Login form submit
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('login-identifier').value;
+          const password = document.getElementById('login-password').value;
+          const submitBtn = document.getElementById('btn-login');
+
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Signing In...`;
+
+          try {
+            if (typeof authenticateStudent !== 'function') {
+              throw new Error('Authentication controller failed to load. Please refresh the page.');
+            }
+            await authenticateStudent(identifier, password);
+            showAlert('Login successful! Redirecting to dashboard...', false);
+            setTimeout(() => {
+              window.location.href = 'student-dashboard.html';
+            }, 600);
+          } catch (err) {
+            console.error('[Auth Page] Login error:', err);
+            showAlert(err.message || 'Invalid email or matriculation number', true);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<span>Sign In to Dashboard</span> <i class="fas fa-arrow-right text-xs"></i>`;
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

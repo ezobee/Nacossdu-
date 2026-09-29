@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Merch Store & Pre-Orders | NACOS SDU</title>
+  <meta name="description" content="Official NACOS SDU Merchandise Store. Order official hoodies, polos, tech caps, varsity jackets, and sticker packs directly online.">
+  <meta property="og:title" content="Official Merch Store & Pre-Orders | NACOS SDU">
+  <meta property="og:description" content="Official NACOS Southern Delta University Merchandise Store and online preorders.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Supabase JS Client v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Header -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform" onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-bold text-nacos-green">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <button onclick="openCartDrawer()" class="relative px-3.5 py-2 bg-nacos-light text-nacos-dark hover:bg-emerald-100 rounded-xl text-xs sm:text-sm font-bold transition flex items-center space-x-1.5 border border-emerald-600/20">
+            <i class="fas fa-shopping-cart text-sm text-nacos-green"></i>
+            <span>Cart</span>
+            <span id="cart-badge-count" class="bg-amber-400 text-nacos-dark text-[11px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center">0</span>
+          </button>
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button onclick="openCartDrawer()" class="relative mr-2 p-2 text-gray-700 hover:text-nacos-green">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="floating-cart-badge" class="absolute -top-1 -right-1 bg-amber-400 text-nacos-dark text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-bold text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Join NACOS Today
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Navigation -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Merch Store</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-nacos text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block px-4 py-1.5 bg-white/10 rounded-full text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/20">
+        Official Apparel & Accessories
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold font-heading mb-4">NACOS Merchandise Store</h1>
+      <p class="text-emerald-100 max-w-2xl mx-auto text-base sm:text-lg font-normal mb-6">
+        Rep your faculty with premium quality NACOS hoodies, polos, caps, varsity jackets, and laptop sticker packs. Preorder directly on our website!
+      </p>
+
+      <!-- CTA Above The Fold -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="student-merch.html" class="px-6 py-3.5 bg-white text-nacos-dark font-extrabold rounded-xl shadow-lg hover:bg-emerald-50 transition text-sm flex items-center gap-2">
+          <i class="fas fa-user-shield text-nacos-green"></i>
+          <span>Order via Student Portal</span>
+        </a>
+        <a href="#merch-catalog-grid" class="px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl border border-white/20 backdrop-blur-md transition text-sm flex items-center gap-2">
+          <i class="fas fa-shopping-bag"></i>
+          <span>View Catalog</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Receipt Modal Container -->
+  <div id="preorder-receipt-container" class="max-w-3xl mx-auto px-4 mt-8"></div>
+
+  <!-- Product Catalog Grid -->
+  <section class="py-16 bg-gray-50 flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div id="merch-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Skeleton Loading State for Immediate UI Render -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-4 animate-pulse space-y-4">
+          <div class="aspect-4/3 bg-gray-200 rounded-xl w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+          <div class="h-6 bg-gray-200 rounded w-2/3"></div>
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-4 animate-pulse space-y-4 hidden sm:block">
+          <div class="aspect-4/3 bg-gray-200 rounded-xl w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+          <div class="h-6 bg-gray-200 rounded w-2/3"></div>
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-4 animate-pulse space-y-4 hidden lg:block">
+          <div class="aspect-4/3 bg-gray-200 rounded-xl w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+          <div class="h-6 bg-gray-200 rounded w-2/3"></div>
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Cart Action Button -->
+  <div class="fixed bottom-20 sm:bottom-6 right-6 z-40">
+    <button onclick="openCartDrawer()" class="px-5 py-3.5 bg-nacos-green hover:bg-nacos-dark text-white font-bold text-sm rounded-full shadow-2xl transition-all transform hover:scale-105 flex items-center space-x-2 border-2 border-white">
+      <i class="fas fa-shopping-bag text-lg"></i>
+      <span>My Cart</span>
+      <span id="floating-cart-badge" class="bg-amber-400 text-nacos-dark text-xs font-black px-2.5 py-1 rounded-full">0</span>
+    </button>
+  </div>
+
+  <!-- Shopping Cart Drawer / Modal -->
+  <div id="cart-drawer-modal" class="fixed inset-0 z-50 hidden flex justify-end">
+    <div onclick="closeModal('cart-drawer-modal')" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="bg-white max-w-md w-full h-full shadow-2xl relative z-50 flex flex-col justify-between animate-slide-in">
+      <!-- Cart Header -->
+      <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+        <div class="flex items-center space-x-2">
+          <div class="w-10 h-10 bg-nacos-green/10 text-nacos-green rounded-xl flex items-center justify-center text-lg font-bold">
+            <i class="fas fa-shopping-bag"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold font-heading text-gray-900">Your Shopping Cart</h3>
+            <span class="text-xs text-gray-500" id="cart-item-count-subtitle">0 items selected</span>
+          </div>
+        </div>
+        <button onclick="closeModal('cart-drawer-modal')" class="text-gray-400 hover:text-gray-700 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Cart Item List -->
+      <div id="cart-items-container" class="p-5 flex-1 overflow-y-auto space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Cart Footer & Checkout Action -->
+      <div class="p-5 border-t border-gray-100 bg-gray-50 space-y-4">
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between text-gray-600">
+            <span>Items Subtotal:</span>
+            <span id="cart-subtotal-price" class="font-bold text-gray-900">₦0</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Processing & Handling:</span>
+            <span class="font-bold text-nacos-green">FREE</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-gray-900 border-t border-gray-200 pt-2">
+            <span>Grand Total:</span>
+            <span id="cart-grand-total-price" class="text-nacos-green font-heading">₦0</span>
+          </div>
+        </div>
+
+        <button onclick="proceedToCheckout()" id="cart-checkout-btn" class="w-full py-3.5 bg-nacos-green hover:bg-nacos-dark text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
+          <span>Proceed to Checkout</span>
+          <i class="fas fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Portal Login Prompt Modal -->
+  <div id="login-prompt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 z-50 shadow-2xl relative animate-fade-in text-center space-y-5">
+      <div class="w-16 h-16 bg-emerald-50 text-nacos-green rounded-3xl flex items-center justify-center mx-auto text-2xl shadow-inner">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold font-heading text-gray-900">Student Portal Sign In Required</h3>
+        <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+          Official NACOS merchandise preorders and payment receipts are processed securely through your Student Portal. Please sign in to proceed to payment clearance.
+        </p>
+      </div>
+
+      <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-left text-xs text-gray-600 space-y-2">
+        <div class="flex items-center space-x-2 text-nacos-dark font-bold">
+          <i class="fas fa-check-circle text-nacos-green"></i>
+          <span>Secure checkout via official student matric ID</span>
+        </div>
+        <div class="flex items-center space-x-2 text-nacos-dark font-bold">
+          <i class="fas fa-check-circle text-nacos-green"></i>
+          <span>Direct receipt upload and FinSec approval tracking</span>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2">
+        <a id="login-prompt-redirect-btn" href="signin.html?redirect=student-dashboard.html&action=checkout" class="w-full py-3.5 bg-nacos-green hover:bg-nacos-dark text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs uppercase tracking-wider">
+          <i class="fas fa-sign-in-alt"></i>
+          <span>Sign In to Student Portal</span>
+        </a>
+        <div class="flex items-center justify-center space-x-4 pt-1">
+          <a href="register.html" class="text-xs font-bold text-nacos-green hover:underline">Register Student Account</a>
+          <span class="text-gray-300">&bull;</span>
+          <button type="button" onclick="closeModal('login-prompt-modal')" class="text-xs font-semibold text-gray-500 hover:text-gray-800">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 mt-auto border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Empowering computing students through leadership, innovation, and academic support.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="text-nacos-green font-bold">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="hover:text-nacos-green transition">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="hover:text-nacos-green transition">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="hover:text-nacos-green transition">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="hover:text-nacos-green transition">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="hover:text-nacos-green transition">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+          <div class="mt-4 p-3 bg-gray-800/80 rounded-xl text-xs text-emerald-300 border border-emerald-500/20 flex items-center gap-2">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>24-Hour Response SLA Guaranteed</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="thankyou.html" class="hover:text-gray-400 transition">Confirmation</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile CTA Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let cartItems = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initCart();
+      loadDynamicMerchItems();
+    });
+
+    function initCart() {
+      updateCartBadge();
+    }
+
+    function saveCart() {
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+      const badge1 = document.getElementById('cart-badge-count');
+      const badge2 = document.getElementById('floating-cart-badge');
+      const subtitle = document.getElementById('cart-item-count-subtitle');
+
+      if (badge1) badge1.textContent = totalCount;
+      if (badge2) badge2.textContent = totalCount;
+      if (subtitle) subtitle.textContent = `${totalCount} item${totalCount !== 1 ? 's' : ''} in cart`;
+    }
+
+    function changeCardQty(itemId, change) {
+      const input = document.getElementById(`card-qty-${itemId}`);
+      if (!input) return;
+      let val = parseInt(input.value) || 1;
+      val += change;
+      if (val < 1) val = 1;
+      if (val > 10) val = 10;
+      input.value = val;
+    }
+
+    function addToCart(itemId, title, priceStr, imageSrc) {
+      const sizeEl = document.getElementById(`card-size-${itemId}`);
+      const qtyEl = document.getElementById(`card-qty-${itemId}`);
+
+      const size = sizeEl ? sizeEl.value : 'M';
+      const qty = qtyEl ? (parseInt(qtyEl.value) || 1) : 1;
+      const cleanPrice = parseInt(String(priceStr || '').replace(/[^0-9]/g, '')) || 0;
+
+      const existingIdx = cartItems.findIndex(i => String(i.id) === String(itemId) && i.size === size);
+
+      if (existingIdx !== -1) {
+        cartItems[existingIdx].quantity += qty;
+      } else {
+        cartItems.push({
+          id: itemId,
+          title: title,
+          price: cleanPrice,
+          priceStr: priceStr,
+          size: size,
+          quantity: qty,
+          imageSrc: imageSrc
+        });
+      }
+
+      saveCart();
+      window.showToast(`Added ${qty}x ${title} (${size}) to Cart!`, 'success');
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      openModal('cart-drawer-modal');
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cart-items-container');
+      const subtotalEl = document.getElementById('cart-subtotal-price');
+      const grandTotalEl = document.getElementById('cart-grand-total-price');
+      const checkoutBtn = document.getElementById('cart-checkout-btn');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (cartItems.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <div class="w-16 h-16 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center text-3xl mx-auto">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h4 class="font-bold text-gray-700 text-base">Your Cart is Empty</h4>
+            <p class="text-xs text-gray-500 max-w-xs mx-auto">Select a product size and click "Add to Cart" to start building your preorder list.</p>
+          </div>
+        `;
+        if (subtotalEl) subtotalEl.textContent = '₦0';
+        if (grandTotalEl) grandTotalEl.textContent = '₦0';
+        if (checkoutBtn) checkoutBtn.disabled = true;
+        return;
+      }
+
+      if (checkoutBtn) checkoutBtn.disabled = false;
+
+      let grandTotal = 0;
+
+      cartItems.forEach((item, idx) => {
+        const itemSubtotal = item.price * item.quantity;
+        grandTotal += itemSubtotal;
+
+        const div = document.createElement('div');
+        div.className = 'bg-gray-50 p-3.5 rounded-2xl border border-gray-200 flex items-center space-x-3 group';
+        div.innerHTML = `
+          <img src="${item.imageSrc}" alt="${item.title}" class="w-14 h-14 object-cover rounded-xl border border-gray-200 shrink-0 bg-white">
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-xs text-gray-900 truncate">${item.title}</h4>
+            <div class="flex items-center space-x-2 mt-0.5">
+              <span class="px-2 py-0.5 bg-emerald-100 text-nacos-dark text-[10px] font-bold rounded">Size: ${item.size}</span>
+              <span class="text-xs font-bold text-nacos-green">₦${item.price.toLocaleString()}</span>
+            </div>
+            <div class="flex items-center space-x-2 mt-2">
+              <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 bg-white border border-gray-300 rounded text-xs font-bold hover:bg-gray-100">-</button>
+              <span class="text-xs font-bold text-gray-800 px-1">${item.quantity}</span>
+              <button onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 bg-white border border-gray-300 rounded text-xs font-bold hover:bg-gray-100">+</button>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="block font-extrabold text-xs text-gray-900 font-heading">₦${itemSubtotal.toLocaleString()}</span>
+            <button onclick="removeCartItem(${idx})" class="text-red-500 hover:text-red-700 text-xs p-1 mt-2 transition" title="Remove Item">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      const formattedGrand = '₦' + grandTotal.toLocaleString();
+      if (subtotalEl) subtotalEl.textContent = formattedGrand;
+      if (grandTotalEl) grandTotalEl.textContent = formattedGrand;
+    }
+
+    function updateCartItemQty(idx, change) {
+      if (!cartItems[idx]) return;
+      cartItems[idx].quantity += change;
+      if (cartItems[idx].quantity <= 0) {
+        cartItems.splice(idx, 1);
+      }
+      saveCart();
+      renderCartDrawer();
+    }
+
+    function removeCartItem(idx) {
+      cartItems.splice(idx, 1);
+      saveCart();
+      renderCartDrawer();
+      window.showToast('Item removed from cart', 'info');
+    }
+
+    async function checkUserPortalSession() {
+      const matric = sessionStorage.getItem('nacos_session_matric');
+      if (matric && typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from('students').select('*').eq('matric_no', matric.toUpperCase()).maybeSingle();
+          return data;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function autoPrefillCheckoutForm(user) {
+      if (!user) return;
+      const email = user.email || '';
+      const fullName = user.full_name || '';
+      const matric = user.matric_no || user.matric_number || '';
+      const phone = user.phone_no || user.phone_number || '';
+      const dept = user.department || 'Computer Science';
+
+      if (fullName) {
+        const nameInput = document.getElementById('checkout-buyer-name');
+        if (nameInput) nameInput.value = fullName;
+      }
+      if (matric) {
+        const matricInput = document.getElementById('checkout-matric-no');
+        if (matricInput) matricInput.value = matric;
+      }
+      if (email) {
+        const emailInput = document.getElementById('checkout-email');
+        if (emailInput) emailInput.value = email;
+      }
+      if (phone) {
+        const phoneInput = document.getElementById('checkout-phone');
+        if (phoneInput) phoneInput.value = phone;
+      }
+      if (dept) {
+        const deptSelect = document.getElementById('checkout-department');
+        if (deptSelect) deptSelect.value = dept;
+      }
+    }
+
+    function proceedToCheckout() {
+      if (!cartItems || cartItems.length === 0) {
+        window.showToast('Your cart is empty. Please add items to checkout.', 'warning');
+        return;
+      }
+
+      // Check Active Student Session from minimal session token
+      const matric = sessionStorage.getItem('nacos_session_matric');
+      const primaryItem = cartItems[0];
+      const checkoutParams = new URLSearchParams({
+        tab: 'merch-checkout',
+        action: 'checkout',
+        item_name: primaryItem.title || 'NACOS Merch',
+        price: primaryItem.price || 0,
+        size: primaryItem.size || 'M',
+        qty: primaryItem.quantity || 1
+      });
+
+      if (matric) {
+        window.location.href = `student-dashboard.html?${checkoutParams.toString()}`;
+      } else {
+        closeModal('cart-drawer-modal');
+        const loginModalLink = document.getElementById('login-prompt-redirect-btn');
+        if (loginModalLink) {
+          loginModalLink.href = `signin.html?redirect=student-dashboard.html&${checkoutParams.toString()}`;
+        }
+        if (typeof window.showToast === 'function') {
+          window.showToast('Please sign in to your student portal to complete payment.', 'info');
+        }
+        openModal('login-prompt-modal');
+      }
+    }
+
+    async function loadDynamicMerchItems() {
+      let items = [];
+
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('website_merch')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (!error && data) items = data;
+        } catch (err) {
+          console.warn('[Merch] loadDynamicMerchItems error:', err);
+        }
+      }
+
+      const grid = document.getElementById('merch-catalog-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+            <i class="fas fa-box-open text-4xl text-gray-300 mb-3"></i>
+            <h3 class="text-lg font-bold text-gray-700">No Merchandise Items in Catalog</h3>
+            <p class="text-sm text-gray-500 mt-1">Items added to the merchandise store via the Admin Dashboard will appear here live from the database.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const itemInitial = item.title ? item.title.charAt(0).toUpperCase() : 'M';
+        const defaultSvgUrl = "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none">
+            <rect width="400" height="300" fill="#E6F3E8"/>
+            <circle cx="200" cy="120" r="50" fill="#008726" opacity="0.3"/>
+            <path d="M120 250C120 200 160 180 200 180C240 180 280 200 280 250" fill="#008726" opacity="0.3"/>
+            <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="64" font-weight="bold" fill="#005C1A">${itemInitial}</text>
+          </svg>
+        `);
+        const imageSrc = (item.image_url && item.image_url.trim()) ? item.image_url : defaultSvgUrl;
+        const safeTitle = (item.title || '').replace(/'/g, "\\'");
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover-lift flex flex-col animate-fade-in';
+        card.innerHTML = `
+          <div class="aspect-4/3 w-full bg-gray-100 overflow-hidden relative group">
+            <img src="${imageSrc}" alt="${item.title || 'Merchandise Item'}" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="handleImageError(this, '${safeTitle}')">
+            ${item.badge ? `<span class="absolute top-3 right-3 bg-nacos-green text-white text-xs font-bold px-3 py-1 rounded-full shadow">${item.badge}</span>` : ''}
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="text-xs font-bold text-nacos-green uppercase">${item.category || 'Apparel'}</span>
+              <h3 class="text-xl font-bold font-heading text-gray-900 mt-1">${item.title}</h3>
+              <p class="text-gray-500 text-sm mt-2">${item.description || ''}</p>
+            </div>
+
+            <!-- Product Size & Quantity Selection Controls -->
+            <div class="bg-gray-50 p-3 rounded-xl border border-gray-200/70 space-y-2">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="block font-bold text-gray-700 uppercase mb-1 text-[11px]">Select Size</label>
+                  <select id="card-size-${item.id}" class="w-full px-2 py-1.5 bg-white border border-gray-300 rounded-lg font-bold text-gray-800 focus:ring-2 focus:ring-nacos-green">
+                    <option value="S">Small (S)</option>
+                    <option value="M" selected>Medium (M)</option>
+                    <option value="L">Large (L)</option>
+                    <option value="XL">Extra Large (XL)</option>
+                    <option value="XXL">2X Large (XXL)</option>
+                    <option value="Free Size">Free Size (Accessories)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-gray-700 uppercase mb-1 text-[11px]">Quantity</label>
+                  <div class="flex items-center space-x-1">
+                    <button type="button" onclick="changeCardQty('${item.id}', -1)" class="w-7 h-7 bg-white border border-gray-300 rounded-lg text-gray-700 font-bold hover:bg-gray-200">-</button>
+                    <input type="number" id="card-qty-${item.id}" value="1" min="1" max="10" class="w-full py-1 text-center bg-white border border-gray-300 rounded-lg font-bold text-gray-800 text-xs">
+                    <button type="button" onclick="changeCardQty('${item.id}', 1)" class="w-7 h-7 bg-white border border-gray-300 rounded-lg text-gray-700 font-bold hover:bg-gray-200">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+              <span class="text-2xl font-extrabold text-nacos-dark font-heading">${item.price}</span>
+              <button onclick="addToCart('${item.id}', '${safeTitle}', '${item.price}', '${imageSrc}')" class="px-4 py-2.5 bg-nacos-green hover:bg-nacos-dark text-white text-xs font-bold rounded-xl transition shadow flex items-center space-x-1.5">
+                <i class="fas fa-cart-plus"></i>
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merch Order & Payment Terminal | NACOS SDU Student Portal</title>
+  <meta name="description" content="Official NACOS SDU Student Portal - Order official departmental merchandise, submit transfer receipts, and track order clearance status.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+
+  <!-- Supabase JS Client v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+
+  <!-- Session Guard -->
+  <script>
+    (function () {
+      const matric = sessionStorage.getItem('nacos_session_matric') || (function() {
+        try {
+          const s = JSON.parse(sessionStorage.getItem('nacos_student_session') || 'null');
+          return s ? (s.matric_no || s.matric_number) : null;
+        } catch(e) { return null; }
+      })();
+
+      if (!matric) {
+        window.location.href = 'signin.html';
+      }
+    })();
+  </script>
+</head>
+
+<body class="bg-gray-100 text-gray-900 min-h-screen flex flex-col md:flex-row">
+
+  <!-- Mobile Top Header Bar -->
+  <div class="md:hidden bg-nacos-dark text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-md">
+    <div class="flex items-center space-x-3">
+      <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-10 w-10 object-contain bg-white/10 p-1 rounded-lg" onerror="this.src='https://via.placeholder.com/40?text=NACOS'">
+      <span class="font-bold text-lg">NACOS SDU</span>
+    </div>
+    <button id="sidebar-toggle" class="p-2 text-white hover:text-emerald-300">
+      <i class="fas fa-bars text-xl"></i>
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation Bar -->
+  <aside id="dashboard-sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-nacos-dark text-white z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="flex items-center space-x-3 pb-6 border-b border-emerald-800">
+        <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-12 w-12 object-contain bg-white/10 p-1.5 rounded-xl" onerror="this.src='https://via.placeholder.com/50?text=NACOS'">
+        <div>
+          <h2 class="font-extrabold text-lg text-white leading-tight">NACOS SDU</h2>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-semibold">STUDENT PORTAL</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="mt-8 space-y-2">
+        <a href="student-dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-id-card text-base w-5 text-center"></i>
+          <span>Digital ID Card</span>
+        </a>
+        <a href="student-dashboard.html#dues-section" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-receipt text-base w-5 text-center"></i>
+          <span>Dues & Verification</span>
+        </a>
+        <a href="student-merch.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-nacos-green text-white font-bold text-sm shadow-md transition">
+          <i class="fas fa-shopping-bag text-base w-5 text-center"></i>
+          <span>Merch Orders & Payment</span>
+        </a>
+        <a href="merch.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-store text-base w-5 text-center"></i>
+          <span>Merch Catalog</span>
+        </a>
+        <a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-emerald-100 hover:bg-emerald-800/50 hover:text-white font-semibold text-sm transition">
+          <i class="fas fa-home text-base w-5 text-center"></i>
+          <span>Main Website</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom User / Logout -->
+    <div class="pt-6 border-t border-emerald-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3 truncate">
+          <div id="user-initials-badge" class="h-9 w-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-sm shadow-md">
+            S
+          </div>
+          <div class="truncate">
+            <span id="user-display-name" class="block font-bold text-xs text-white truncate">Student</span>
+            <span class="block text-[10px] text-emerald-300 uppercase">Active Session</span>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" onclick="logoutStudent()" class="text-emerald-300 hover:text-red-400 p-2 transition cursor-pointer" title="Log Out">
+          <i class="fas fa-sign-out-alt text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar Overlay Backdrop for Mobile -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-8">
+
+    <!-- Top Greetings Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+      <div>
+        <span class="text-xs font-bold text-nacos-green uppercase tracking-wider block mb-1">Official Student Store Terminal</span>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Merchandise Order & Payment Desk</h1>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">Select official apparel, transfer order amount, and submit receipt for clearance.</p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="student-dashboard.html" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold text-xs transition flex items-center space-x-1.5 border border-gray-200">
+          <i class="fas fa-arrow-left"></i>
+          <span>Back to Dashboard</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Order & Payment Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- LEFT: Order Form & Product Selector (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-6">
+          <div class="flex items-center space-x-3 pb-4 border-b border-gray-100">
+            <div class="p-3 bg-emerald-50 text-nacos-green rounded-2xl text-xl">
+              <i class="fas fa-tshirt"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-gray-900">1. Select Merchandise Item</h2>
+              <p class="text-xs text-gray-500">Choose official apparel or gear for your preorder.</p>
+            </div>
+          </div>
+
+          <form id="merch-order-form" onsubmit="handleMerchOrderSubmit(event)" class="space-y-5">
+            
+            <!-- Student Verified Profile (Auto-filled & Read-only) -->
+            <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200/80 space-y-2 text-xs">
+              <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                <span class="text-gray-500 font-semibold uppercase text-[10px]">Ordering Student</span>
+                <span id="merch-student-name" class="font-bold text-gray-900">Student</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 border-b border-gray-200 pb-2">
+                <div>
+                  <span class="text-gray-500 block text-[10px] uppercase">Matric No</span>
+                  <span id="merch-student-matric" class="font-mono font-bold text-nacos-green">N/A</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 block text-[10px] uppercase">Department</span>
+                  <span id="merch-student-dept" class="font-bold text-gray-800">Computer Science</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-gray-500 text-[10px] uppercase">Phone Contact</span>
+                <span id="merch-student-phone" class="font-mono text-gray-700">N/A</span>
+              </div>
+            </div>
+
+            <!-- Cart Review Box (Shown when items were transferred from Merch Catalog) -->
+            <div id="cart-review-section" class="hidden bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
+                <span class="text-xs font-bold text-nacos-dark flex items-center space-x-1.5">
+                  <i class="fas fa-shopping-cart text-nacos-green"></i>
+                  <span>Items Transferred From Merch Store</span>
+                </span>
+                <button type="button" onclick="clearCartAndSwitchManual()" class="text-[11px] text-red-500 hover:text-red-700 font-semibold underline">
+                  Clear & Choose Single Item
+                </button>
+              </div>
+              <div id="cart-review-items" class="space-y-2 text-xs">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Single Item Selection (Shown when not using Cart or if Cart is empty) -->
+            <div id="single-item-section" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Merchandise Item</label>
+                <select id="merch-item-select" onchange="calculateOrderTotal()" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green text-sm bg-white font-semibold text-gray-900">
+                  <option value="NACOS Tech Hoodie|8500">Official Tech Hoodie - ₦8,500</option>
+                  <option value="NACOS Embroidered Polo|5500">Faculty Embroidered Polo - ₦5,500</option>
+                  <option value="NACOS Varsity Jacket|12500">Varsity Chapter Jacket - ₦12,500</option>
+                  <option value="NACOS Branded Snapback Cap|3000">Official Snapback Cap - ₦3,000</option>
+                  <option value="NACOS Developer Backpack|14000">Tech Developer Backpack - ₦14,000</option>
+                  <option value="Developer Laptop Sticker Pack|1500">Laptop Vinyl Sticker Pack - ₦1,500</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Size -->
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Apparel Size</label>
+                  <select id="merch-size-select" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green text-sm bg-white">
+                    <option value="M">Medium (M)</option>
+                    <option value="L" selected>Large (L)</option>
+                    <option value="XL">Extra Large (XL)</option>
+                    <option value="XXL">Double XL (XXL)</option>
+                    <option value="S">Small (S)</option>
+                    <option value="One-Size">Standard (Caps / Bags / Stickers)</option>
+                  </select>
+                </div>
+
+                <!-- Quantity -->
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Quantity</label>
+                  <input type="number" id="merch-qty-input" min="1" max="10" value="1" oninput="calculateOrderTotal()" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green text-sm font-bold">
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Name Customization -->
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Custom Nickname / Back Print (Optional)</label>
+              <input type="text" id="merch-custom-name" placeholder="e.g. BLINKZ or CYBER_GHOST" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nacos-green text-sm uppercase">
+              <p class="text-[11px] text-gray-400 mt-1">Printed on back of hoodies & varsity jackets if requested.</p>
+            </div>
+
+            <!-- Payment Receipt Upload -->
+            <div class="pt-2">
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">
+                <i class="fas fa-file-invoice text-nacos-green mr-1"></i> Upload Bank Transfer Receipt Proof <span class="text-red-500">*</span>
+              </label>
+              <div class="border-2 border-dashed border-gray-300 hover:border-nacos-green rounded-2xl p-5 text-center bg-gray-50/50 transition cursor-pointer relative">
+                <input type="file" id="merch-receipt-file" accept="image/*,application/pdf" required onchange="handleMerchFilePreview(this)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <i class="fas fa-cloud-upload-alt text-2xl text-nacos-green mb-1.5"></i>
+                <p id="merch-file-label" class="text-xs font-bold text-gray-700">Click or Drag receipt image / PDF here</p>
+                <p class="text-[10px] text-gray-400 mt-0.5">PNG, JPG, or PDF (Max 10MB)</p>
+              </div>
+
+              <div id="merch-preview-container" class="mt-3 hidden p-2 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center space-x-3">
+                <img id="merch-receipt-img" src="" alt="Proof Preview" class="h-12 w-12 object-cover rounded-lg border border-emerald-300 shadow-sm">
+                <div>
+                  <span id="merch-preview-filename" class="text-xs font-bold text-emerald-950 block">Receipt Attached</span>
+                  <span class="text-[10px] text-emerald-700">Ready for payment verification</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Total Display Card -->
+            <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-200/80 flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-emerald-900 block uppercase">Payable Total</span>
+                <span class="text-[11px] text-emerald-700">Amount to transfer to Zenith Bank</span>
+              </div>
+              <span id="merch-total-display" class="text-2xl font-black text-nacos-green font-heading">₦8,500</span>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="btn-submit-merch-order" class="w-full py-4 bg-nacos-green hover:bg-nacos-dark text-white font-extrabold text-sm rounded-xl shadow-lg shadow-nacos-green/30 transition flex items-center justify-center space-x-2 cursor-pointer">
+              <i class="fas fa-check-circle"></i>
+              <span>Submit Merch Order & Transfer Receipt</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Official Bank Transfer Details & Instructions (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Bank Account Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-6">
+          <div class="flex items-center space-x-3 pb-4 border-b border-gray-100">
+            <div class="p-3 bg-emerald-50 text-nacos-green rounded-2xl text-xl">
+              <i class="fas fa-university"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-gray-900">2. Bank Transfer Target</h2>
+              <p class="text-xs text-gray-500">Official merchandise account details.</p>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/60 p-5 rounded-2xl border border-emerald-200 space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-emerald-200/60">
+              <span class="text-xs text-gray-600 font-medium">Bank Name:</span>
+              <span class="text-sm font-bold text-nacos-dark">ZENITH BANK PLC</span>
+            </div>
+            <div class="flex justify-between items-center pb-2 border-b border-emerald-200/60">
+              <span class="text-xs text-gray-600 font-medium">Account Name:</span>
+              <span class="text-sm font-bold text-nacos-dark">NACOS SDU OZORO</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-gray-600 font-medium">Account Number:</span>
+              <div class="flex items-center space-x-2">
+                <span id="merch-account-number" class="text-base font-black text-nacos-green tracking-wider font-mono">1229929730</span>
+                <button type="button" onclick="copyMerchAccNumber()" class="text-xs px-2.5 py-1 bg-white text-nacos-green hover:bg-nacos-green hover:text-white rounded-lg shadow-sm font-bold transition">
+                  <i class="fas fa-copy mr-1"></i> Copy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs text-gray-600 space-y-2">
+            <h4 class="font-bold text-gray-800 flex items-center space-x-1">
+              <i class="fas fa-shield-alt text-nacos-green"></i>
+              <span>Verification Process:</span>
+            </h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-gray-600">
+              <li>Calculate your order amount on the left.</li>
+              <li>Transfer the exact total to the Zenith Bank account above.</li>
+              <li>Select your bank transfer receipt proof and click submit.</li>
+              <li>The Financial Secretary will verify your proof and notify you for pickup.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Student Preorders History Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <h3 class="text-base font-bold text-gray-900 flex items-center space-x-2">
+              <i class="fas fa-history text-nacos-green"></i>
+              <span>Your Merch Preorders</span>
+            </h3>
+            <button type="button" onclick="loadStudentMerchOrders()" class="text-xs text-nacos-green hover:underline font-bold">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+
+          <div id="student-merch-orders-list" class="space-y-3 text-xs">
+            <div class="text-center py-6 text-gray-400">
+              <i class="fas fa-spinner fa-spin text-nacos-green text-lg mb-2 block"></i>
+              <span>Loading your order history...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    let currentStudentSession = null;
+    let transferredCartItems = [];
+    let isCartCheckoutMode = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Load student session from Supabase
+      const sessionMatric = sessionStorage.getItem('nacos_session_matric') || (function() {
+        try {
+          const s = JSON.parse(sessionStorage.getItem('nacos_student_session') || 'null');
+          return s ? (s.matric_no || s.matric_number) : null;
+        } catch(e) { return null; }
+      })();
+
+      if (!sessionMatric) {
+        window.location.href = 'signin.html';
+        return;
+      }
+
+      let studentData = null;
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('students')
+            .select('*')
+            .eq('matric_no', sessionMatric.toUpperCase())
+            .maybeSingle();
+
+          if (!error && data) studentData = data;
+        } catch (e) {}
+      }
+
+      if (!studentData) {
+        studentData = {
+          matric_no: sessionMatric,
+          full_name: 'Student',
+          department: 'Computer Science',
+          phone_no: 'N/A'
+        };
+      }
+
+      currentStudentSession = studentData;
+
+      // Fill header and student details card
+      const studentName = currentStudentSession.full_name || 'Student';
+      const studentMatric = currentStudentSession.matric_no || currentStudentSession.matric_number || sessionMatric;
+      const studentDept = currentStudentSession.department || 'Computer Science';
+      const studentPhone = currentStudentSession.phone_no || currentStudentSession.phone_number || 'N/A';
+
+      const elName = document.getElementById('merch-student-name');
+      const elMatric = document.getElementById('merch-student-matric');
+      const elDept = document.getElementById('merch-student-dept');
+      const elPhone = document.getElementById('merch-student-phone');
+      const elUserDisp = document.getElementById('user-display-name');
+      const elInitials = document.getElementById('user-initials-badge');
+
+      if (elName) elName.innerText = studentName;
+      if (elMatric) elMatric.innerText = studentMatric;
+      if (elDept) elDept.innerText = studentDept;
+      if (elPhone) elPhone.innerText = studentPhone;
+      if (elUserDisp) elUserDisp.innerText = studentName;
+      const merchAvatar = currentStudentSession.avatar_url || currentStudentSession.avatar || currentStudentSession.passport_url;
+      if (elInitials) {
+        if (merchAvatar && !merchAvatar.startsWith('data:image/svg+xml')) {
+          elInitials.innerHTML = `<img src="${merchAvatar}" class="h-full w-full object-cover rounded-full" alt="Avatar" onerror="this.parentElement.innerText='${studentName.charAt(0).toUpperCase()}';">`;
+        } else {
+          elInitials.innerText = studentName.charAt(0).toUpperCase();
+        }
+      }
+
+      // Check if user came with URL query parameters for merch
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryItemName = urlParams.get('item_name');
+      if (queryItemName) {
+        transferredCartItems = [{
+          title: queryItemName,
+          price: parseFloat(urlParams.get('price')) || 0,
+          size: urlParams.get('size') || 'M',
+          quantity: parseInt(urlParams.get('qty')) || 1
+        }];
+        isCartCheckoutMode = true;
+      }
+
+      renderCartReviewBox();
+      calculateOrderTotal();
+      loadStudentMerchOrders();
+
+      // Mobile Sidebar toggle
+      const sidebar = document.getElementById('dashboard-sidebar');
+      const toggle = document.getElementById('sidebar-toggle');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (toggle && sidebar) {
+        toggle.addEventListener('click', () => {
+          sidebar.classList.toggle('-translate-x-full');
+          if (backdrop) backdrop.classList.toggle('hidden');
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', () => {
+          if (sidebar) sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        });
+      }
+
+      // Universal Logout handler
+      window.logoutStudent = function logoutStudent() {
+        try {
+          sessionStorage.clear();
+          localStorage.removeItem('activeStudent');
+          localStorage.removeItem('nacos_student_session');
+          localStorage.removeItem('nacos_demo_user');
+          localStorage.removeItem('nacos_demo_profile');
+        } catch (e) {}
+        window.location.replace('signin.html');
+      };
+
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.logoutStudent();
+        });
+      }
+    });
+
+    function renderCartReviewBox() {
+      const cartSection = document.getElementById('cart-review-section');
+      const singleSection = document.getElementById('single-item-section');
+      const itemsCont = document.getElementById('cart-review-items');
+
+      if (!cartSection || !singleSection || !itemsCont) return;
+
+      if (isCartCheckoutMode && transferredCartItems.length > 0) {
+        cartSection.classList.remove('hidden');
+        singleSection.classList.add('hidden');
+
+        itemsCont.innerHTML = transferredCartItems.map(item => `
+          <div class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-emerald-100 shadow-2xs">
+            <div>
+              <span class="font-bold text-gray-800 block">${item.title}</span>
+              <span class="text-[11px] text-gray-500">Size: <strong>${item.size || 'M'}</strong> &bull; Qty: <strong>${item.quantity || 1}</strong></span>
+            </div>
+            <span class="font-extrabold text-nacos-green">₦${((Number(item.price) || 0) * (Number(item.quantity) || 1)).toLocaleString('en-NG')}</span>
+          </div>
+        `).join('');
+      } else {
+        cartSection.classList.add('hidden');
+        singleSection.classList.remove('hidden');
+      }
+    }
+
+    function clearCartAndSwitchManual() {
+      isCartCheckoutMode = false;
+      transferredCartItems = [];
+      renderCartReviewBox();
+      calculateOrderTotal();
+    }
+
+    function calculateOrderTotal() {
+      const totalDisplay = document.getElementById('merch-total-display');
+      if (!totalDisplay) return;
+
+      if (isCartCheckoutMode && transferredCartItems.length > 0) {
+        const total = transferredCartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+        totalDisplay.innerText = '₦' + total.toLocaleString('en-NG');
+        return;
+      }
+
+      const select = document.getElementById('merch-item-select');
+      const qtyInput = document.getElementById('merch-qty-input');
+      if (!select || !qtyInput) return;
+
+      const parts = select.value.split('|');
+      const price = Number(parts[1] || 8500);
+      const qty = Math.max(1, Number(qtyInput.value || 1));
+      const total = price * qty;
+
+      totalDisplay.innerText = '₦' + total.toLocaleString('en-NG');
+    }
+
+    function copyMerchAccNumber() {
+      const acc = document.getElementById('merch-account-number').innerText;
+      navigator.clipboard.writeText(acc);
+      if (typeof window.showToast === 'function') {
+        window.showToast('Merch Bank Account copied to clipboard!', 'success');
+      } else {
+        alert('Bank Account Number copied: ' + acc);
+      }
+    }
+
+    function handleMerchFilePreview(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const label = document.getElementById('merch-file-label');
+      const container = document.getElementById('merch-preview-container');
+      const img = document.getElementById('merch-receipt-img');
+      const fn = document.getElementById('merch-preview-filename');
+
+      if (label) label.innerText = `Selected: ${file.name}`;
+      if (fn) fn.innerText = file.name;
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          if (img) img.src = e.target.result;
+          if (container) container.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (img) img.src = 'https://via.placeholder.com/60?text=PDF';
+        if (container) container.classList.remove('hidden');
+      }
+    }
+
+    async function handleMerchOrderSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-merch-order');
+      const itemSelect = document.getElementById('merch-item-select');
+      const sizeSelect = document.getElementById('merch-size-select');
+      const qtyInput = document.getElementById('merch-qty-input');
+      const customNameInput = document.getElementById('merch-custom-name');
+      const fileInput = document.getElementById('merch-receipt-file');
+
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        alert('Please attach your bank transfer receipt proof image.');
+        return;
+      }
+
+      let itemName = '';
+      let size = 'M';
+      let qty = 1;
+      let totalAmount = 0;
+
+      if (isCartCheckoutMode && transferredCartItems.length > 0) {
+        itemName = transferredCartItems.map(i => `${i.quantity}x ${i.title} (${i.size})`).join(', ');
+        size = transferredCartItems.map(i => i.size).join(', ');
+        qty = transferredCartItems.reduce((s, i) => s + (i.quantity || 1), 0);
+        totalAmount = transferredCartItems.reduce((acc, i) => acc + ((Number(i.price) || 0) * (Number(i.quantity) || 1)), 0);
+      } else {
+        const itemParts = itemSelect.value.split('|');
+        itemName = itemParts[0];
+        const unitPrice = Number(itemParts[1] || 8500);
+        qty = Number(qtyInput.value || 1);
+        totalAmount = unitPrice * qty;
+        size = sizeSelect.value;
+      }
+
+      const customName = (customNameInput ? customNameInput.value.trim().toUpperCase() : '');
+
+      const studentName = currentStudentSession.full_name || 'Student';
+      const studentMatric = currentStudentSession.matric_number || currentStudentSession.matric_no || 'N/A';
+      const studentDept = currentStudentSession.department || 'Computer Science';
+      const studentPhone = currentStudentSession.phone_number || '';
+      const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Submitting Order & Receipt...`;
+      }
+
+      let receiptUrl = '';
+      const file = fileInput.files[0];
+
+      try {
+        // 1. Upload to Supabase Storage if available
+        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+          try {
+            const fileExt = file.name ? file.name.split('.').pop() : 'png';
+            const cleanMatric = studentMatric.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const filePath = `merch_${cleanMatric}/${Date.now()}_receipt.${fileExt}`;
+
+            const { data: uploadData, error: uploadErr } = await supabaseClient
+              .storage
+              .from('payment-receipts')
+              .upload(filePath, file, { upsert: true });
+
+            if (!uploadErr && uploadData) {
+              const { data: pubUrl } = supabaseClient
+                .storage
+                .from('payment-receipts')
+                .getPublicUrl(filePath);
+              if (pubUrl) receiptUrl = pubUrl.publicUrl;
+            }
+          } catch (stErr) {
+            console.warn('[Merch Order] Storage notice:', stErr);
+          }
+        }
+
+        // Base fallback local object URL if cloud storage offline
+        if (!receiptUrl) {
+          try { receiptUrl = URL.createObjectURL(file); } catch (e) {}
+        }
+
+        const dbOrderPayload = {
+          buyer_name: studentName,
+          matric_no: studentMatric,
+          phone_number: studentPhone,
+          email: currentStudentSession.email || '',
+          item_name: itemName,
+          size: size,
+          quantity: qty,
+          total_amount: totalAmount,
+          payment_ref: orderCode,
+          receipt_url: receiptUrl,
+          status: 'PENDING',
+          created_at: new Date().toISOString()
+        };
+
+        let newOrder = {
+          ...dbOrderPayload,
+          id: 'ord_' + Date.now(),
+          order_code: orderCode,
+          student_id: currentStudentSession.student_id,
+          department: studentDept,
+          custom_name: customName
+        };
+
+        // 2. Direct Commit to Supabase merch_preorders table
+        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+          try {
+            const { data: dbData, error: dbErr } = await supabaseClient
+              .from('merch_preorders')
+              .insert([dbOrderPayload])
+              .select();
+
+            if (!dbErr && Array.isArray(dbData) && dbData.length > 0) {
+              newOrder = { ...newOrder, ...dbData[0] };
+              console.log('[Merch Order] Inserted into merch_preorders successfully:', newOrder);
+            } else if (dbErr) {
+              console.warn('[Merch Order] merch_preorders insert warning:', dbErr);
+              // Fallback to merch_orders
+              try {
+                const { data: ordData } = await supabaseClient.from('merch_orders').insert([dbOrderPayload]).select();
+                if (ordData && ordData.length > 0) newOrder = { ...newOrder, ...ordData[0] };
+              } catch (e2) {}
+            }
+          } catch (dbErr) {
+            console.warn('[Merch Order] Supabase insert exception:', dbErr);
+          }
+        }
+
+        // Clear cart in memory now that it's submitted
+        if (isCartCheckoutMode) {
+          transferredCartItems = [];
+          isCartCheckoutMode = false;
+        }
+
+        alert(`🎉 Merch Order Placed Successfully!\n\nOrder Ref: ${orderCode}\nTotal: ₦${totalAmount.toLocaleString('en-NG')}\n\nYour receipt has been submitted to the database for FinSec clearance.`);
+
+        // Reset form
+        document.getElementById('merch-order-form').reset();
+        renderCartReviewBox();
+        calculateOrderTotal();
+        const preview = document.getElementById('merch-preview-container');
+        if (preview) preview.classList.add('hidden');
+        await loadStudentMerchOrders();
+
+      } catch (err) {
+        alert('Failed to place order: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fas fa-check-circle"></i> <span>Submit Merch Order & Transfer Receipt</span>`;
+        }
+      }
+    }
+
+    async function loadStudentMerchOrders() {
+      const listCont = document.getElementById('student-merch-orders-list');
+      if (!listCont || !currentStudentSession) return;
+
+      let orders = [];
+      const matric = (currentStudentSession.matric_no || currentStudentSession.matric_number || '').toUpperCase();
+
+      // Fetch from Supabase
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && matric) {
+        try {
+          const { data: ords } = await supabaseClient
+            .from('merch_orders')
+            .select('*')
+            .eq('matric_no', matric)
+            .order('created_at', { ascending: false });
+
+          if (ords && ords.length > 0) orders = ords;
+
+          const { data: preOrds } = await supabaseClient
+            .from('merch_preorders')
+            .select('*')
+            .eq('matric_no', matric)
+            .order('created_at', { ascending: false });
+
+          if (preOrds && preOrds.length > 0) {
+            preOrds.forEach(p => {
+              if (!orders.some(o => String(o.id) === String(p.id) || (o.payment_ref && o.payment_ref === p.payment_ref))) {
+                orders.push(p);
+              }
+            });
+          }
+        } catch (e) {
+          console.warn('[Merch] loadStudentMerchOrders exception:', e);
+        }
+      }
+
+      if (orders.length === 0) {
+        listCont.innerHTML = `
+          <div class="text-center py-6 text-gray-400 bg-gray-50 rounded-2xl border border-gray-100">
+            <i class="fas fa-shopping-bag text-2xl text-gray-300 mb-1.5 block"></i>
+            <span>No merchandise orders placed yet.</span>
+          </div>
+        `;
+        return;
+      }
+
+      listCont.innerHTML = '';
+      orders.forEach(ord => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'p-3.5 bg-gray-50 rounded-2xl border border-gray-200/80 space-y-1.5';
+
+        const isVerified = ord.status === 'CONFIRMED' || ord.status === 'VERIFIED';
+        const isReady = ord.status === 'READY_FOR_PICKUP';
+
+        let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Pending Clearance</span>';
+        if (isVerified) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Paid & Confirmed</span>';
+        } else if (isReady) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Ready for Pickup</span>';
+        }
+
+        const dateStr = ord.created_at ? new Date(ord.created_at).toLocaleDateString('en-GB') : 'Recent';
+
+        itemEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-900 text-xs">${ord.item_title || 'NACOS Apparel'}</span>
+            ${badge}
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-gray-500">
+            <span>Size: <strong class="text-gray-700">${ord.size || 'L'}</strong> &bull; Qty: <strong class="text-gray-700">${ord.quantity || 1}</strong></span>
+            <span class="font-bold text-nacos-green">₦${Number(ord.total_amount || 0).toLocaleString('en-NG')}</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-gray-400 border-t border-gray-200 pt-1.5 mt-1">
+            <span class="font-mono">Ref: ${ord.order_code || 'ORD'}</span>
+            <span>${dateStr}</span>
+          </div>
+        `;
+        listCont.appendChild(itemEl);
+      });
+    }
+  </script>
+</body>
+</html>

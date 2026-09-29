@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Tech Blog & Student Publications | NACOS SDU</title>
+  <meta name="description" content="Articles, tech tutorials, software engineering guides, cybersecurity insights, and student research published by NACOS Southern Delta University.">
+  <meta property="og:title" content="Faculty Tech Blog & Student Publications | NACOS SDU">
+  <meta property="og:description" content="Read articles, software tutorials, cybersecurity guides, and student research from NACOS SDU.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nacos: {
+              green: '#008726',
+              dark: '#005c1a',
+              light: '#e6f3e8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Supabase JS Client v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen pb-20 md:pb-0">
+
+  <!-- Header -->
+  <header id="site-header" class="sticky top-0 z-50 glass-nav border-b border-gray-100 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        
+        <a href="index.html" class="flex items-center space-x-3 sm:space-x-4 group">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-16 w-16 sm:h-20 sm:w-20 object-contain group-hover:scale-105 transition-transform" onerror="handleImageError(this, 'NACOS')">
+          <div>
+            <span class="block font-heading font-extrabold text-xl sm:text-2xl text-nacos-dark leading-tight">NACOS SDU</span>
+            <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">SDU CHAPTER</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3 xl:space-x-4">
+          <a href="index.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Home</a>
+          <a href="executives.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Executives</a>
+          <a href="dues.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Pay Dues</a>
+          <a href="merch.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Merch Store</a>
+          <a href="blog.html" class="nav-link px-2.5 py-2 text-sm font-bold text-nacos-green">Blog</a>
+          <a href="announcements.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Notices</a>
+          <a href="reviews.html" class="nav-link px-2.5 py-2 text-sm font-medium text-gray-600 hover:text-nacos-green transition">Reviews</a>
+        </nav>
+
+        <!-- CTA Action Buttons (Visible on MD and larger) -->
+        <div class="hidden md:flex items-center space-x-2.5">
+          <a href="signin.html" class="portal-nav-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition duration-150">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            <span class="portal-btn-label">Student Portal</span>
+          </a>
+          <a href="register.html" class="px-3.5 sm:px-4 py-2 rounded-xl bg-nacos-green text-white text-xs sm:text-sm font-semibold hover:bg-nacos-dark transition shadow-md hover:shadow-lg">
+            Register Student
+          </a>
+        </div>
+
+        <div class="flex items-center md:hidden">
+          <button id="mobile-menu-toggle" type="button" class="p-2 rounded-lg text-gray-700 hover:text-nacos-green focus:outline-none" aria-label="Toggle Menu">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
+      <div class="p-5 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+          <span class="font-heading font-bold text-xl text-nacos-dark">NACOS SDU</span>
+        </div>
+        <button id="mobile-menu-close" class="text-gray-500 hover:text-gray-800 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex-1 overflow-y-auto space-y-3">
+        <a href="signin.html" class="portal-nav-btn block py-2.5 px-3 rounded-xl text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 flex items-center space-x-2.5 transition">
+          <i class="fas fa-user-circle text-xl text-emerald-600"></i>
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="index.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Home</a>
+        <a href="executives.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Executives</a>
+        <a href="dues.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">NACOS Dues</a>
+        <a href="merch.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Merch Store</a>
+        <a href="register.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Registration</a>
+        <a href="blog.html" class="block py-2 text-base font-bold text-nacos-green">Faculty Blog</a>
+        <a href="announcements.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Announcements</a>
+        <a href="reviews.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Student Reviews</a>
+        <a href="privacy.html" class="block py-2 text-base font-medium text-gray-700 hover:text-nacos-green">Privacy Policy</a>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 space-y-2.5">
+        <a href="signin.html" class="portal-nav-btn block w-full text-center py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition shadow-md">
+          <span class="portal-btn-label">Sign In / Student Portal</span>
+        </a>
+        <a href="register.html" class="block w-full text-center py-3 bg-nacos-green text-white font-semibold rounded-xl hover:bg-nacos-dark transition shadow-md">
+          Join NACOS Today
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Navigation -->
+  <nav aria-label="Breadcrumb" class="bg-gray-100/70 border-b border-gray-200/80 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ol class="flex items-center space-x-2 text-xs sm:text-sm text-gray-600">
+        <li>
+          <a href="index.html" class="hover:text-nacos-green transition flex items-center gap-1">
+            <i class="fas fa-home text-xs"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="font-semibold text-nacos-dark">Faculty Tech Blog</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-nacos text-white py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="inline-block px-4 py-1.5 bg-white/10 rounded-full text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/20">
+        Student & Alumni Tech Insights
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold font-heading mb-4">Faculty Computing Blog</h1>
+      <p class="text-emerald-100 max-w-2xl mx-auto text-base sm:text-lg font-normal mb-6">
+        Deep dives into AI engineering, software architecture, cybersecurity career roadmaps, and campus project showcases.
+      </p>
+
+      <!-- CTA Above The Fold -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="register.html" class="px-6 py-3 bg-white text-nacos-dark font-bold rounded-xl shadow-lg hover:bg-emerald-50 transition text-sm flex items-center gap-2">
+          <i class="fas fa-user-plus text-nacos-green"></i>
+          <span>Register Student Profile</span>
+        </a>
+        <a href="dues.html" class="px-6 py-3 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl border border-white/20 backdrop-blur-md transition text-sm flex items-center gap-2">
+          <i class="fas fa-receipt"></i>
+          <span>Pay Annual Dues</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar -->
+  <section class="py-6 bg-white border-b border-gray-200 sticky top-20 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <div class="flex items-center space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+          <button onclick="filterBlog('all')" class="blog-filter-btn px-4 py-2 bg-nacos-green text-white text-xs font-bold rounded-xl transition shrink-0">
+            All Articles
+          </button>
+          <button onclick="filterBlog('AI & ML')" class="blog-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            AI & Machine Learning
+          </button>
+          <button onclick="filterBlog('Cybersecurity')" class="blog-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            Cybersecurity
+          </button>
+          <button onclick="filterBlog('Career')" class="blog-filter-btn px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold rounded-xl transition shrink-0">
+            Career & Tech Industry
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 text-sm">
+            <i class="fas fa-search"></i>
+          </span>
+          <input type="text" id="blog-search" onkeyup="searchBlog()" placeholder="Search articles..." class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-nacos-green">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog Cards Grid -->
+  <section class="py-12 bg-gray-50 flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Dynamic Blog Articles populate here from Supabase/Admin CMS -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Article Detail Modal -->
+  <div id="blog-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeModal('blog-modal')" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 z-50 shadow-2xl relative animate-fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+        <span id="modal-blog-category" class="px-3 py-1 bg-nacos-green text-white text-xs font-bold rounded-full">Category</span>
+        <button onclick="closeModal('blog-modal')" class="text-gray-400 hover:text-gray-700 p-2">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <h3 id="modal-blog-title" class="text-2xl font-bold font-heading text-gray-900 mb-2"></h3>
+      <div class="text-xs text-gray-400 mb-4 flex items-center space-x-2">
+        <span id="modal-blog-signinor" class="font-semibold text-gray-700"></span>
+        <span>•</span>
+        <span id="modal-blog-date"></span>
+      </div>
+      <div id="modal-blog-body" class="text-gray-600 text-sm leading-relaxed mb-6 space-y-3"></div>
+      <button onclick="closeModal('blog-modal')" class="w-full py-3 bg-nacos-green text-white font-bold rounded-xl hover:bg-nacos-dark transition">
+        Close Article
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300 mt-auto border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-gray-800">
+        
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3">
+            <img src="images/nacos-logo.png" alt="NACOS Logo" class="h-14 w-14 object-contain" onerror="handleImageError(this, 'NACOS')">
+            <div>
+              <span class="block font-heading font-bold text-lg text-white">NACOS SDU</span>
+              <span class="block text-xs text-gray-400">Southern Delta University</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Empowering computing students through leadership, innovation, and academic support.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="signin.html" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1.5"><i class="fas fa-user-circle text-xs"></i><span>Student Portal Login</span></a></li>
+            <li><a href="index.html" class="hover:text-nacos-green transition">Home</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Executive Council</a></li>
+            <li><a href="dues.html" class="hover:text-nacos-green transition">Pay Dues</a></li>
+            <li><a href="merch.html" class="hover:text-nacos-green transition">Official Merch Store</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Community</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="blog.html" class="text-nacos-green font-bold">Faculty Tech Blog</a></li>
+            <li><a href="announcements.html" class="hover:text-nacos-green transition">Notices & Bulletins</a></li>
+            <li><a href="reviews.html" class="hover:text-nacos-green transition">Student Reviews</a></li>
+            <li><a href="register.html" class="hover:text-nacos-green transition">Student Registration</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-heading font-semibold text-white text-sm uppercase tracking-wider mb-4">Support & Legal</h3>
+          <ul class="space-y-2 text-xs">
+            <li><a href="privacy.html" class="hover:text-nacos-green transition">Privacy Policy</a></li>
+            <li><a href="thankyou.html" class="hover:text-nacos-green transition">Submission Confirmation</a></li>
+            <li><a href="executives.html" class="hover:text-nacos-green transition">Contact Executive Team</a></li>
+          </ul>
+          <div class="mt-4 p-3 bg-gray-800/80 rounded-xl text-xs text-emerald-300 border border-emerald-500/20 flex items-center gap-2">
+            <i class="fas fa-bolt text-yellow-400"></i>
+            <span>24-Hour Response SLA Guaranteed</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+        <p>&copy; <span id="current-year">2026</span> NACOS SDU Chapter. All Rights Reserved.</p>
+        <div class="flex space-x-4">
+          <a href="privacy.html" class="hover:text-gray-400 transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="thankyou.html" class="hover:text-gray-400 transition">Confirmation</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile CTA Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 p-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+    <a href="dues.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-light text-nacos-dark text-xs font-bold rounded-xl hover:bg-nacos-green hover:text-white transition">
+      <i class="fas fa-receipt mr-1"></i> Pay Dues
+    </a>
+    <a href="register.html" class="flex-1 text-center py-2.5 px-3 bg-nacos-green text-white text-xs font-bold rounded-xl hover:bg-nacos-dark transition shadow-md">
+      <i class="fas fa-user-plus mr-1"></i> Register Now
+    </a>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let currentBlogArticles = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDynamicBlogArticles();
+    });
+
+    async function loadDynamicBlogArticles() {
+      let articles = [];
+
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('website_blogs')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (!error && data && data.length > 0) articles = data;
+        } catch (err) {}
+      }
+
+
+
+      if (articles.length === 0) {
+        articles = [
+          {
+            id: 'blog_seed_1',
+            title: 'Navigating AI & Machine Learning in Higher Education',
+            category: 'AI & ML',
+            signinor: 'Faculty Tech Team',
+            read_time: '6 min read',
+            date_str: 'Aug 2026',
+            image_url: 'images/blog/ai_post.jpg',
+            excerpt: 'How modern generative AI and deep neural architectures are reshaping academic computing and student software engineering workflows.',
+            body: 'Artificial Intelligence and Machine Learning continue to revolutionize computing education across university faculties globally.\n\nFrom intelligent tutoring agents to automated code analysis and algorithmic design, modern computer science students are required to master foundational math, statistics, and machine learning pipelines.\n\nKey takeaways for computing undergraduates:\n• Focus on core data structures and mathematical foundations.\n• Build hands-on projects integrating modern LLMs and deep learning libraries.\n• Practice responsible, ethical AI integration in software development.'
+          },
+          {
+            id: 'blog_seed_2',
+            title: 'Essential Cybersecurity Roadmap for Undergraduates',
+            category: 'Cybersecurity',
+            signinor: 'NACOS Cyber Security Wing',
+            read_time: '5 min read',
+            date_str: 'Jul 2026',
+            image_url: 'images/blog/cyber_post.jpg',
+            excerpt: 'A comprehensive roadmap for computing undergraduates looking to transition into ethical hacking, SOC analysis, and cloud defense.',
+            body: 'With cyber threats growing more sophisticated every day, defensive security engineering has emerged as one of the most in-demand computing disciplines.\n\nStudents looking to excel in cybersecurity should focus on:\n1. Network protocols, packet analysis with Wireshark, and TCP/IP stack fundamentals.\n2. Linux system administration and shell scripting.\n3. Application security testing, OWASP Top 10 vulnerabilities, and security auditing.\n4. Earning foundational industry certifications such as CompTIA Security+ and CEH.'
+          },
+          {
+            id: 'blog_seed_3',
+            title: 'Building Scalable Fullstack Systems with Modern Frameworks',
+            category: 'Career',
+            signinor: 'Software Engineering Guild',
+            read_time: '7 min read',
+            date_str: 'Jun 2026',
+            image_url: 'images/blog/career_post.jpg',
+            excerpt: 'Best practices for software engineering students building real-world production web applications with databases and cloud backends.',
+            body: 'Modern software development requires strong proficiency across both client and server architectures.\n\nDesigning scalable distributed architectures involves careful consideration of database indexing, caching strategies, state management, and continuous integration pipelines.\n\nWe encourage all students to actively contribute to open-source initiatives and collaborate on faculty hackathons.'
+          }
+        ];
+      }
+
+      currentBlogArticles = articles;
+      const grid = document.getElementById('blog-grid');
+      grid.innerHTML = '';
+
+      if (articles.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+            <div class="w-16 h-16 bg-nacos-light text-nacos-green rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+              <i class="fas fa-newspaper"></i>
+            </div>
+            <h3 class="text-xl font-bold font-heading text-gray-900 mb-1">No Blog Articles Published Yet</h3>
+            <p class="text-xs text-gray-500 max-w-md mx-auto">Technology articles and tutorials published by the executive admin will appear here live.</p>
+          </div>
+        `;
+        return;
+      }
+
+      articles.forEach((blog, index) => {
+        const article = document.createElement('article');
+        article.className = 'blog-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover-lift flex flex-col animate-fade-in';
+        article.dataset.category = blog.category;
+
+        article.innerHTML = `
+          <div class="aspect-video w-full bg-gray-100 relative overflow-hidden">
+            <img src="${blog.image_url || 'images/blog/ai_post.jpg'}" alt="${blog.title}" class="w-full h-full object-cover" onerror="handleImageError(this, '${blog.title}')">
+            <span class="absolute top-3 left-3 bg-nacos-green text-white text-xs font-bold px-3 py-1 rounded-full shadow">${blog.category}</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-xs text-gray-400 mb-2 flex items-center space-x-2">
+                <span><i class="far fa-user mr-1"></i> ${blog.signinor || 'NACOS SDU'}</span>
+                <span>•</span>
+                <span><i class="far fa-clock mr-1"></i> ${blog.read_time || '5 min read'}</span>
+              </div>
+              <h3 class="blog-title text-xl font-bold font-heading text-gray-900 mb-2">${blog.title}</h3>
+              <p class="blog-excerpt text-gray-600 text-sm line-clamp-3 mb-4">${blog.excerpt || ''}</p>
+            </div>
+            <button type="button" onclick="openBlogModalByIndex(${index})" class="w-full py-2.5 bg-nacos-light hover:bg-nacos-green hover:text-white text-nacos-dark font-semibold text-xs rounded-xl transition text-center cursor-pointer">
+              Read Article <i class="fas fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(article);
+      });
+    }
+
+    function filterBlog(category) {
+      const cards = document.querySelectorAll('.blog-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function searchBlog() {
+      const query = document.getElementById('blog-search').value.toLowerCase();
+      const cards = document.querySelectorAll('.blog-card');
+      cards.forEach(card => {
+        const title = card.querySelector('.blog-title').textContent.toLowerCase();
+        const excerpt = card.querySelector('.blog-excerpt').textContent.toLowerCase();
+        if (title.includes(query) || excerpt.includes(query)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function openBlogModalByIndex(index) {
+      const blog = currentBlogArticles[index];
+      if (!blog) return;
+      document.getElementById('modal-blog-title').textContent = blog.title || '';
+      document.getElementById('modal-blog-signinor').textContent = blog.signinor || 'NACOS SDU';
+      document.getElementById('modal-blog-date').textContent = blog.date_str || (blog.created_at ? new Date(blog.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '2026');
+      document.getElementById('modal-blog-category').textContent = blog.category || 'Technology';
+      
+      const bodyContainer = document.getElementById('modal-blog-body');
+      if (bodyContainer) {
+        const text = blog.body || blog.excerpt || '';
+        const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (paragraphs.length > 0) {
+          bodyContainer.innerHTML = paragraphs.map(p => `<p class="mb-3">${escapeHtml(p)}</p>`).join('');
+        } else {
+          bodyContainer.textContent = text;
+        }
+      }
+      openModal('blog-modal');
+    }
+
+    function openBlogModal(title, signinor, date, category, body) {
+      document.getElementById('modal-blog-title').textContent = title || '';
+      document.getElementById('modal-blog-signinor').textContent = signinor || 'NACOS SDU';
+      document.getElementById('modal-blog-date').textContent = date || '2026';
+      document.getElementById('modal-blog-category').textContent = category || 'Technology';
+      const bodyContainer = document.getElementById('modal-blog-body');
+      if (bodyContainer) {
+        const text = body || '';
+        const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (paragraphs.length > 0) {
+          bodyContainer.innerHTML = paragraphs.map(p => `<p class="mb-3">${escapeHtml(p)}</p>`).join('');
+        } else {
+          bodyContainer.textContent = text;
+        }
+      }
+      openModal('blog-modal');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
